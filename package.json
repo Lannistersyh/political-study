@@ -1,0 +1,1 @@
+{"name":"principles-and-times","private":true,"version":"1.0.0","description":"原理与时代 · 个人政治学习书房","scripts":{"dev":"python3 -m http.server 4173 --directory dist","check":"node --check dist/app.js"}}

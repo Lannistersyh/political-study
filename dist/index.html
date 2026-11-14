@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#922e2c"><meta name="description" content="从1844年手稿出发，连接哲学原典与历史真题的个人政治学习书房。">
+<title>原理与时代 · 政治学习书房</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+<a class="brand" href="#home"><span class="brand-symbol">✦</span><span><b>原理与时代</b><small>政治学习书房</small></span></a>
+<div class="side-rule"></div><span class="side-label">我的学习空间</span>
+<nav aria-label="主导航">
+<a href="#home" data-nav="home"><i data-icon="home"></i>学习总览</a>
+<a href="#philosophy" data-nav="philosophy"><i data-icon="book"></i>哲学原典<span class="nav-tag">1844</span></a>
+<a href="#history" data-nav="history"><i data-icon="history"></i>历史脉络</a>
+<a href="#practice" data-nav="practice"><i data-icon="edit"></i>真题研习</a>
+<div class="side-rule"></div><span class="side-label">积累与回顾</span>
+<a href="#review" data-nav="review"><i data-icon="repeat"></i>我的错题<span class="nav-count" id="wrongCount">0</span></a>
+<a href="#notes" data-nav="notes"><i data-icon="note"></i>学习札记</a>
+<a href="#library" data-nav="library"><i data-icon="library"></i>资料书架</a>
+</nav>
+<div class="side-bottom"><span class="tiny-star">✦</span><p>在原典中思考<br>在历史中理解</p><small>知其然，也知其所以然。</small><div class="side-rule"></div><button class="quiet" id="exportProgress"><i data-icon="download"></i>导出学习记录</button><small class="local-hint">学习记录保存在当前浏览器</small></div>
+</aside>
+<div class="app-shell">
+<header class="topbar"><button class="mobile-menu icon-button" aria-label="展开导航" id="menuButton"><i data-icon="menu"></i></button><div class="breadcrumb">我的书房 <span>/</span> <b id="pageTitle">学习总览</b></div><button class="search-trigger" id="searchButton"><i data-icon="search"></i><span>搜索知识点、历史事件、真题</span><kbd>⌘ K</kbd></button><span class="user-avatar" aria-label="个人学习空间">学</span></header>
+<main id="app" tabindex="-1"></main>
+<footer>原理与时代 <span>·</span> 从原典出发，让知识成为自己的思想。<button data-action="credits">图片与资料来源 ↗</button></footer>
+</div>
+<dialog id="modal" aria-label="学习详情"><div id="modalContent"></div></dialog>
+<div id="toast" role="status"></div>
+<script src="data.js"></script><script src="app.js"></script>
+</body></html>
