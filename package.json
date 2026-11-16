@@ -5,7 +5,7 @@
   "description": "原理与时代 · 个人政治学习书房",
   "scripts": {
     "dev": "python3 -m http.server 4173 --directory dist",
-    "check": "node --check dist/app.js && node --check dist/learning.js && node --check dist/scoring.js && node --check dist/coach.js && node --check dist/workflow.js && node --check dist/data.js && node --check dist/phone.js",
+    "check": "node --check dist/app.js && node --check dist/learning.js && node --check dist/scoring.js && node --check dist/coach.js && node --check dist/workflow.js && node --check dist/data.js && node --check dist/phone.js && node --check dist/history-insights.js",
     "build": "node scripts/stamp-assets.mjs"
   }
 }
