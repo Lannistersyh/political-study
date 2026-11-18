@@ -1,7 +1,7 @@
 {
   "name": "principles-and-times",
   "private": true,
-  "version": "2.2.1",
+  "version": "2.3.0",
   "description": "原理与时代 · 个人政治学习书房",
   "scripts": {
     "dev": "python3 -m http.server 4173 --directory dist",

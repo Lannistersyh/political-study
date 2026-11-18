@@ -176,7 +176,7 @@ const notes={
   trap:'题目考的是截至某时的开放进展，不是哪些事都属于开放。还要区分“恢复代表权”与“首次加入机构”，不要把这两种历史表述互换。',
   sourceIds:['chronicle','worldBank1980','wto2001']}
 };
-history.insightSources=sources;
+history.insightSources=[...sources,...(history.insightSources||[]).filter(s=>!sources.some(x=>x.id===s.id))];
 history.insightEdition={version:1,checkedAt:'2026-11-16',scope:'史纲选择题逐题理解、记忆线索与易混辨析；教学补充为独立编写，史实参考见各题链接。'};
 for(const q of history.exercises)if(q.subject==='history'&&notes[q.id])q.insight=notes[q.id];
 })(window);
