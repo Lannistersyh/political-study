@@ -100,3 +100,42 @@
   border-top: 1px solid var(--line);
   line-height: 1.7;
 }
+.reference-explanation {
+  margin-top: 14px;
+}
+.reference-explanation h4, .essay-reference-title {
+  margin: 0 0 6px;
+  font: 600 1.06rem/1.5 var(--serif);
+}
+.essay-reference-title {
+  margin-top: 14px;
+}
+.original-understanding {
+  margin: 18px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--red);
+  background: var(--white);
+  text-align: left;
+}
+.original-understanding h4 {
+  margin: 0 0 7px;
+  color: var(--red);
+  font: 600 1.1rem/1.5 var(--serif);
+}
+.original-understanding p {
+  margin: 0 0 10px;
+  color: var(--ink, #2f261c);
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.original-understanding .understanding-transfer {
+  margin-bottom: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+  font-size: .94rem;
+}
+.understanding-transfer strong {
+  margin-right: .3em;
+  color: var(--red);
+}
