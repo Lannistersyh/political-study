@@ -51,7 +51,7 @@ function examReport(session){return enhancedExamReport(session);}
 function courses(){const lessons=D.courses||[];return heading('HIGH-SCORE STUDY · CONNECT THE IDEAS','不只记答案，也练出分析方法。','结合历年真题整理考点与易混项；哲学仍以1844年手稿为阅读主线。')+`<div class="page-intro"><h2>读原典 → 抓考点 → 独立作答 → 间隔复习</h2><p>原典帮助理解问题，考点专题帮助识别设问。时政题按原试卷年份学习，不能把旧卷材料当作当年最新时事。每个专题均附核对页码。</p></div><div class="unit-grid">${lessons.map((u,i)=>`<button class="unit-card" data-action="course" data-id="${u.id}"><div class="unit-top"><span>${SHORT_SUBJECTS[u.subject]||'答题方法'}</span><span class="read-badge">${state.courseRead.includes(u.id)?'✓ 已读':(u.readingMinutes||8)+' 分钟'}</span></div><h3>${esc(u.title)}</h3><p>${esc(u.subtitle)}</p><div class="card-bottom"><span>专题 ${String(i+1).padStart(2,'0')}</span><span>进入精读 →</span></div></button>`).join('')}</div><div class="lower-section"><a class="button" href="#philosophy">回到1844年原典精读 →</a> <a class="button" href="#history">沿历史脉络复习 →</a></div>`;}
 function openCourse(id){const u=(D.courses||[]).find(u=>u.id===id);if(!u)return;openModal(toolbar('考研高分专题 / '+(SHORT_SUBJECTS[u.subject]||'方法'))+`<article class="article"><div class="eyebrow">READ · APPLY · REVIEW</div><h1>${esc(u.title)}</h1><p class="subtitle">${esc(u.subtitle)} · 依据试卷整理的教学导读</p>${u.sections.map(s=>`<h2>${esc(s.heading)}</h2><p>${esc(s.text)}</p>`).join('')}<div class="takeaway">${esc(u.takeaway)}</div><div class="think"><b>试着自己回答</b><br>${esc(u.question)}</div><div class="source-box">资料核对${sourceButton(u.sourceFile,u.sourcePages)}</div><div class="quiz-actions"><button class="button primary" data-action="course-read" data-id="${u.id}">${state.courseRead.includes(u.id)?'✓ 已完成阅读':'标记已读'}</button><button class="text-link" data-action="subject-practice" data-subject="${u.subject||'theory'}">做对应科目练习 →</button></div></article>`);}
 function essays(){const essay=currentEssay();if(!essay)return heading('ESSAY PRACTICE','材料题训练','材料题正在整理中。');const response=state.essayResponses?.[essay.id]||{text:'',checks:[],selfScore:null};const points=essay.referencePoints||[];return heading('ESSAY · WRITE BEFORE YOU LOOK','先写出逻辑，再对照要点。','保留你的答题提纲与自评分。下列分项权重为教学自评量表，不能替代正式阅卷。')+`
- <div class="essay-year-filter"><label class="field-label">选择真题年份<select id="essayYear">${essayYears().map(y=>`<option value="${y}" ${y===essay.year?'selected':''}>${y} 年 · ${D.essays.filter(e=>e.year===y).length} 道材料题</option>`).join('')}</select></label><a class="text-link" href="#assessment">选择题计时训练 →</a></div><div class="essay-tabs">${D.essays.filter(e=>e.year===essay.year).map(e=>`<button class="chip ${e.id===essay.id?'active':''}" data-action="essay-select" data-id="${e.id}">${SHORT_SUBJECTS[e.subject]||'综合'} · ${e.number||e.originalNumber} 题</button>`).join('')}</div><div class="essay-layout"><section class="paper-panel"><div class="eyebrow">${essay.year} 年 · 第 ${essay.number||essay.originalNumber} 题 · 10 分</div><h2 class="essay-title">${esc(essay.title)}</h2><div class="essay-materials"><h3>材料${essay.materialsNote?' · '+esc(essay.materialsNote):' · 学习节录或摘要'}</h3><p>${esc(Array.isArray(essay.materials)?essay.materials.map(x=>typeof x==='string'?x:((x.title||'')+'\n'+(x.text||''))).join('\n\n'):essay.materials||'请先阅读原卷材料，再独立作答。')}</p></div><div class="essay-prompt">${esc(essay.prompt)}</div>${essay.transcriptionNote?`<p class="fine-print">${esc(essay.transcriptionNote)}</p>`:''}<div class="source-box">先核对完整材料与设问${questionSources(essay)}</div><label class="field-label" style="margin-top:22px">我的答题提纲<textarea id="essayAnswer" data-essay="${essay.id}" placeholder="按“所用原理—结合材料—论证结论”组织答案。先写再展开参考要点。">${esc(response.text)}</textarea></label><span class="muted" id="essaySaveStatus">输入后自动保存</span></section><section class="paper-panel warm"><h2 class="essay-title">参考要点与自评</h2>${essay.referenceNote?`<p class="fine-print">${esc(essay.referenceNote)}</p>`:''}<p class="fine-print">先完成左侧提纲，再逐项核对。选中表示“我的答案覆盖此点”；这是自评，不是自动阅卷。</p><details class="rubric-details" ${response.selfScore!=null?'open':''}><summary>展开参考要点与自评清单</summary><div>${points.map((p,i)=>`<label class="rubric-item"><input type="checkbox" data-essay-check="${i}" data-essay="${essay.id}" ${response.checks.includes(i)?'checked':''}><span><b>${esc(p.label)} <small>${p.maxPoints} 分</small></b><p>${esc(p.text)}</p></span></label>`).join('')}</div><div class="self-score">自评 <b id="essaySelfScore">${response.selfScore??0}</b> / 10</div><div class="source-box">参考要点依据${questionSources(essay,'answer')}</div><p class="fine-print">自评结果独立保存，不合并为客观题自动成绩。正式得分还取决于材料结合、论证完整与表达。</p></details></section></div>`;}
+ <div class="essay-year-filter"><label class="field-label">选择真题年份<select id="essayYear">${essayYears().map(y=>`<option value="${y}" ${y===essay.year?'selected':''}>${y} 年 · ${D.essays.filter(e=>e.year===y).length} 道材料题</option>`).join('')}</select></label><a class="text-link" href="#assessment">选择题计时训练 →</a></div><div class="essay-tabs">${D.essays.filter(e=>e.year===essay.year).map(e=>`<button class="chip ${e.id===essay.id?'active':''}" data-action="essay-select" data-id="${e.id}">${SHORT_SUBJECTS[e.subject]||'综合'} · ${e.number||e.originalNumber} 题</button>`).join('')}</div><div class="essay-layout"><section class="paper-panel"><div class="eyebrow">${essay.year} 年 · 第 ${essay.number||essay.originalNumber} 题 · 10 分</div><h2 class="essay-title">${esc(essay.title)}</h2><div class="essay-materials"><h3>材料${essay.materialsNote?' · '+esc(essay.materialsNote):' · 学习节录或摘要'}</h3><p>${esc(Array.isArray(essay.materials)?essay.materials.map(x=>typeof x==='string'?x:((x.title||'')+'\n'+(x.text||''))).join('\n\n'):essay.materials||'请先阅读原卷材料，再独立作答。')}</p></div><div class="essay-prompt">${esc(essay.prompt)}</div>${essay.transcriptionNote?`<p class="fine-print">${esc(essay.transcriptionNote)}</p>`:''}<div class="source-box">先核对完整材料与设问${questionSources(essay)}</div>${essayWritingNote(essay)}<label class="field-label" style="margin-top:22px">我的答题提纲<textarea id="essayAnswer" data-essay="${essay.id}" placeholder="按“所用原理—结合材料—论证结论”组织答案。先写再展开参考要点。">${esc(response.text)}</textarea></label><span class="muted" id="essaySaveStatus">输入后自动保存</span></section><section class="paper-panel warm"><h2 class="essay-title">参考要点与自评</h2>${essay.referenceNote?`<p class="fine-print">${esc(essay.referenceNote)}</p>`:''}<p class="fine-print">先完成左侧提纲，再逐项核对。选中表示“我的答案覆盖此点”；这是自评，不是自动阅卷。</p><details class="rubric-details" ${response.selfScore!=null?'open':''}><summary>展开参考要点与自评清单</summary><div>${points.map((p,i)=>`<label class="rubric-item"><input type="checkbox" data-essay-check="${i}" data-essay="${essay.id}" ${response.checks.includes(i)?'checked':''}><span><b>${esc(p.label)} <small>${p.maxPoints} 分</small></b><p>${esc(p.text)}</p></span></label>`).join('')}</div><div class="self-score">自评 <b id="essaySelfScore">${response.selfScore??0}</b> / 10</div><div class="source-box">参考要点依据${questionSources(essay,'answer')}</div><p class="fine-print">自评结果独立保存，不合并为客观题自动成绩。正式得分还取决于材料结合、论证完整与表达。</p></details>${essayReflection(essay)}</section></div>`;}
 function createLearningSession(type){
  try{const year=type==='objective'?Number($('#objectiveYear').value):undefined,subject=type==='mini'?$('#miniSubject').value:'all';const minutes=Number($(type==='objective'?'#objectiveMinutes':'#miniMinutes').value),count=type==='mini'?Number($('#miniCount').value):33;if(!Number.isFinite(minutes)||minutes<(type==='objective'?5:3)||minutes>180){toast('请输入有效的计时分钟数');return;}
  const session=window.StudyScore.createSession(questions,{type,subject,year,count,minutes,now:Date.now()});session.year=year;session.cursor=0;state.sessions.push(session);selectedExamResult=null;save();render();
@@ -121,3 +121,119 @@ function handleLearningChange(e){
 }
 function handleLearningSubmit(e){if(e.target.id!=='goalForm')return;e.preventDefault();const objective=Number($('#goalObjective').value),total=Number($('#goalTotal').value),minutes=Number($('#goalMinutes').value);if(!Number.isInteger(objective)||objective<0||objective>50||!Number.isInteger(total)||total<0||total>100||!Number.isFinite(minutes)||minutes<5||minutes>300){toast('请检查目标分数和每日分钟数范围');return;}state.goal={objective,total,dailyMinutes:minutes};save();render();toast('冲分目标已保存');}
 window.addEventListener('load',()=>{tickExam();setInterval(tickExam,1000);});
+const primaryReadings = [
+  {
+    title: '做出了产品，谁能支配它？',
+    source: '马克思《1844年经济学哲学手稿》· 异化劳动',
+    excerpt: '劳动的现实化就是劳动的对象化。',
+    file: 'marx1844',
+    pages: [65, 68],
+    context: '马克思从工人创造财富却不能支配劳动成果这一经济事实出发，追问劳动者与产品、与生产活动的关系。',
+    material: '设想两家工坊生产同样的椅子。甲由工人共同决定工序和成果如何分配。乙由出资者决定工序、节奏和产品用途，工人按要求操作。',
+    question: '两家工坊里，哪些现象都能用“对象化”来解释？要判断乙是否体现劳动异化，你还会查哪些事实？',
+    interpretation: '把技能变成可使用的椅子，两家都发生了对象化。分析异化时，要另问谁支配劳动过程和成果，以及成果是否反过来成为支配劳动者的力量。仅知道工作辛苦或产品卖给别人，还不足以作出判断。',
+    reflection: '如果乙提高了工资，但工人仍无法影响工序和劳动节奏，哪些处境变了，哪些关系还需要考察？'
+  },
+  {
+    title: '同一段音乐，为什么听出了不同的东西？',
+    source: '马克思《1844年经济学哲学手稿》· 私有财产和共产主义',
+    excerpt: '五官感觉的形成是迄今为止全部世界历史的产物。',
+    file: 'marx1844',
+    pages: [101, 102],
+    context: '原文用音乐感讨论人与对象的关系，并以饥饿者和矿物商人为例，考察生活条件怎样影响人所能感受的东西。',
+    material: '两位听力相近的人听同一段曲子。一位平时练过合奏，能听出声部之间的呼应。另一位第一次接触这类音乐。',
+    question: '如果只比较两人的听力，会漏掉哪些解释？哪些活动和条件让一种感受能力逐渐形成？',
+    interpretation: '耳朵提供听觉的生理条件。听出声部关系还依赖接触音乐、参与练习和获得反馈的机会。用原理写成一句话，可以说人的感受能力在与对象的实际接触和社会生活中发展。',
+    reflection: '如果只增加音乐资源，却不给人接触和练习的时间，感受能力一定会随之提高吗？'
+  },
+  {
+    title: '从马克思到卢卡奇，问题怎样变了？',
+    source: '马克思《1844年经济学哲学手稿》· 异化劳动',
+    excerpt: '异化不仅表现在结果上，而且表现在生产行为中，表现在生产活动本身中。',
+    file: 'marx1844',
+    pages: [68],
+    context: '把这段青年马克思的文字，与衣俊卿对卢卡奇物化理论的介绍并读。前者追问工人怎样失去对劳动的自主支配，后者提供了比较视角，讨论商品关系和可计算性怎样影响人的活动。',
+    material: '设想一个工作场所只用每小时处理件数评价劳动。咨询同事和帮助新人同样需要时间，但这些活动没有进入统计。',
+    question: '如果分别从“活动由谁支配”和“指标使哪些活动变得可见”切入，你会问管理者什么，又会问劳动者什么？',
+    interpretation: '第一条线可以追问谁能决定劳动节奏、劳动者有没有参与制定规则。第二条线可以追问计量方式怎样改变了人们对劳动价值的理解。把两个问题分别问清，可以看到思想史中的延续与转向。',
+    reflection: '如果指标由劳动者共同制定，可以公开讨论和修订，可计算性会产生什么不同的后果？',
+    related: {file: 'western-marxism', pages: [31], label: '联读：衣俊卿对卢卡奇物化理论的介绍'}
+  },
+  {
+    title: '从寻乌调查到真题，怎样从事实推出判断？',
+    source: '毛泽东《反对本本主义》（1930 年）',
+    excerpt: '没有调查，没有发言权。',
+    url: 'https://qdx.songjiang.gov.cn/llzt/016002/20250228/02f01cb0-2701-41e3-adfd-fd37ad589e13.html',
+    context: '结合寻乌调查的历史背景读这句话。文章要求了解具体问题的现状和历史，为判断和行动建立事实依据。',
+    material: '2024 年第 34 题围绕调查研究提出两个问题：掌握情况怎样才能形成正确认识？解决一个问题怎样推动解决一类问题？',
+    question: '把两问分别写成一个“从什么到什么”的句子。它们需要解释的两次转变有什么区别？',
+    interpretation: '第一问从具体事实到原理性判断，要交代分析材料、辨明原因的过程。第二问从个案到同类问题，要交代怎样识别共同条件、提炼方法，再结合新情况运用。',
+    reflection: '只调查了一个地方、只听了一种声音时，哪些结论有依据，哪些判断还需要补证？',
+    essayId: 'y2024-e34'
+  }
+];
+
+function primaryReadingSeries() {
+  return `<section class="primary-readings" aria-labelledby="primaryReadingTitle">
+    <h2 id="primaryReadingTitle">原文与材料联读</h2>
+    <p>记住核心概念和它们之间的关系。每篇先读原文，试着用自己的话回答，再对照分析和变式。</p>
+    <div class="primary-reading-list">${primaryReadings.map(reading => {
+      const source = reading.file
+        ? sourceButton(reading.file, reading.pages, '阅读原文')
+        : externalSource(reading.url, '阅读原文');
+      const related = reading.related;
+      return `<details class="primary-reading">
+        <summary><h3>${esc(reading.title)}</h3><span>${esc(reading.source)}</span></summary>
+        <div class="primary-reading-body">
+          <blockquote>“${esc(reading.excerpt)}”</blockquote>
+          <div class="reading-sources">${source}${related ? sourceButton(related.file, related.pages, related.label) : ''}</div>
+          <p>${esc(reading.context)}</p>
+          <h4>分析材料</h4><p>${esc(reading.material)}</p>
+          <h4>先想一想</h4><p>${esc(reading.question)}</p>
+          <details class="study-disclosure">
+            <summary>对照分析与变式</summary>
+            <p>${esc(reading.interpretation)}</p>
+            <p><strong>换个条件</strong> ${esc(reading.reflection)}</p>
+          </details>
+          ${reading.essayId ? `<button class="text-link" data-action="essay-open" data-id="${esc(reading.essayId)}">练习 2024 年第 34 题</button>` : ''}
+        </div>
+      </details>`;
+    }).join('')}</div>
+  </section>`;
+}
+
+const essayReadingCues = {
+  theory: '圈出题目要求解释的关系，再找能说明这层关系的原理。',
+  history: '把事件放回当时的处境，说明它解决了什么问题、怎样产生影响。',
+  china: '找出材料里的具体做法，说明它用什么办法解决了什么问题。',
+  ethics: '先找清楚情境中的价值冲突或权责关系，再说明所用原则如何指导选择。',
+  current: '先说清材料中的形势或变化，再结合当年语境解释原因、影响或应对。'
+};
+
+function essayWritingNote(essay) {
+  const cue = essayReadingCues[essay.subject] || '圈出设问里的动作和对象，再找材料里能直接支撑回答的事实。';
+  return `<aside class="essay-writing-note" aria-label="材料题答题注释">
+    <h3>先达标，后反思</h3>
+    <p>${esc(cue)}</p>
+    <details class="study-disclosure">
+      <summary>展开答题注释</summary>
+      <ol>
+        <li><strong>先看设问。</strong>“为什么”要写出原因或成立条件，“如何理解”要说清题目中容易被误解的判断。</li>
+        <li><strong>先给结论，再解释。</strong>每小问写出所用原理或史实，指出材料中的一个具体细节，再写一句这个细节为什么支持结论。</li>
+        <li><strong>对照自己的答案。</strong>展开参考要点后，每一项都在答案里找一句对应的话。缺哪一步，就补哪一步。</li>
+        <li><strong>考完再换一个条件。</strong>问自己换一个案例、对象或时点，原来的结论还能成立吗？为什么？</li>
+      </ol>
+      <a class="text-link" href="#philosophy">用原文与材料联读练习</a>
+    </details>
+  </aside>`;
+}
+
+function essayReflection(essay) {
+  const question = essay.id === 'y2024-e34'
+    ? '如果访谈对象都来自同一类群体，分析能弥补哪些不足？如果两个问题表面相似、成因不同，同一种办法还能推广吗？'
+    : '替换材料中的一个条件。你的结论在哪一步需要调整？用两三句话说明理由。';
+  return `<details class="study-disclosure essay-reflection"><summary>做完再反思</summary>
+    <p>${esc(question)}</p>
+    <a class="text-link" href="#notes">写进学习札记</a>
+  </details>`;
+}
