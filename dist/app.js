@@ -14,7 +14,19 @@ state=window.StudyCoach.migrate(window.StudyScore.migrateState(state,questions),
 restorePractice();
 const sourceMap={marx:'marx1844','马克思《1844年经济学哲学手稿》（2014）.pdf':'marx1844','政治讲真题-试卷解析.pdf':'exam-analysis','政治近3年试卷.pdf':'recent-exams','政治讲真题-试卷分册.pdf':'exam-papers'};
 const sourceId=s=>sourceMap[s]||D.sources.find(x=>x.title===String(s).replace(/\.pdf$/,''))?.id||s||'exam-analysis';
-function save(){try{localStorage.setItem('principles-times-v1',JSON.stringify(state));}catch{storageOK=false;toast('浏览器存储不可用，请导出记录备份');}updateCount();}
+function save(nextState = state) {
+  try {
+    localStorage.setItem('principles-times-v1', JSON.stringify(nextState));
+  } catch {
+    storageOK = false;
+    toast('浏览器存储不可用，请导出记录备份');
+    return false;
+  }
+  state = nextState;
+  storageOK = true;
+  updateCount();
+  return true;
+}
 function toast(t){$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('#toast').classList.remove('show'),2400);}
 function wrongQuestions(){return questions.filter(q=>state.answers[q.id]&&!state.answers[q.id].correct);}
 function updateCount(){$('#wrongCount').textContent=wrongQuestions().length;}

@@ -28,7 +28,7 @@ function studyDashboard(){
  <section class="paper-panel warm"><div class="section-heading"><h2>我的冲分目标</h2><small class="muted">可随时调整</small></div><form id="goalForm"><label class="field-label">选择题目标（满分50）<input type="number" id="goalObjective" min="0" max="50" step="1" value="${state.goal.objective}" required></label><label class="field-label">总分目标（满分100）<input type="number" id="goalTotal" min="0" max="100" step="1" value="${state.goal.total}" required></label><label class="field-label">每日计划（分钟）<input type="number" id="goalMinutes" min="5" max="300" step="5" value="${state.goal.dailyMinutes}" required></label><button class="button primary" type="submit">保存目标</button></form><p class="fine-print">总分目标用于复习规划。本站不根据题库正确率预测考研成绩；材料题自评分独立保存。</p>${lastObjective?`<div class="goal-gap">选择题距目标 ${Math.max(0,state.goal.objective-lastObjective.result.score)} 分</div>`:''}</section></div>
  <div class="progress-layout"><section class="paper-panel"><div class="section-heading"><h2>最近七天，持续积累</h2><span class="subtle">累计 ${s.attemptCount} 条判题记录</span></div><div class="activity-chart">${s.last7Days.map(d=>{const max=Math.max(1,...s.last7Days.map(x=>x.count));return `<div class="activity-day"><b>${d.count}</b><div class="activity-track"><span style="height:${Math.max(2,d.count/max*90)}px"></span></div><small>${esc(d.date.slice(5))}</small></div>`;}).join('')}</div><p class="fine-print">按判题发生的本地日期统计，含测验未答题；重复练习计入记录量，覆盖率按不同题目计算。</p></section><section class="paper-panel"><div class="section-heading"><h2>下一步，先做这些</h2></div><div class="recommendations">${due.length?`<button data-action="review-due"><b>复习 ${due.length} 道到期题</b><span>先检验是否真的记住，再增加新题 →</span></button>`:'<a href="#practice"><b>保持练习节奏</b><span>当前暂无到期题，可以进入新题练习 →</span></a>'}${weak?`<button data-action="subject-practice" data-subject="${weak.id}"><b>巩固${SHORT_SUBJECTS[weak.id]}</b><span>最近正确率 ${pct(weak.latestAccuracy)}%，优先补薄弱科目 →</span></button>`:'<a href="#assessment"><b>先做一次基线测验</b><span>用计时成绩确定当前起点 →</span></a>'}<a href="#courses"><b>原理、史料与答题方法</b><span>阅读 ${readCount}/${totalRead} 项；已读和掌握程度分别统计 →</span></a></div></section></div>
  <section class="paper-panel" style="margin-top:24px"><div class="section-heading"><h2>成绩档案</h2><span class="subtle">计时测验，保留每次得分</span></div>${finished.length?`<div class="table-scroll"><table class="results-table"><thead><tr><th>时间</th><th>测验</th><th>得分</th><th>用时</th><th>复盘</th></tr></thead><tbody>${[...finished].reverse().slice(0,20).map(x=>`<tr><td>${new Date(x.result.finishedAt).toLocaleDateString('zh-CN')}</td><td>${x.type==='objective'?(x.year||'混合')+' 整卷选择题':'阶段小测'}</td><td><b>${x.result.score} / ${x.result.maxScore}</b></td><td>${Math.ceil(x.result.durationSeconds/60)} 分钟</td><td><button class="text-link" data-action="exam-result" data-id="${x.id}">看报告 →</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">完成一次计时测验后，这里会保留得分、用时和分科表现。</p>'}</section>
- <div class="backup-panel"><div><b>旧进度已保留，新记录可备份</b><p>所有记录保存在当前浏览器。导出后可在另一台设备导入，导入会替换当前学习记录。</p></div><button class="button" id="dashboardExport" data-action="backup-export">导出记录</button><label class="button file-button">导入备份<input type="file" id="backupImport" accept="application/json,.json"></label></div>`;
+ <div class="backup-panel"><div><b>旧进度已保留，新记录可备份</b><p>所有记录保存在当前浏览器。导入备份会合并做题和学习记录。重复作答只计一次。</p></div><button class="button" id="dashboardExport" data-action="backup-export">导出记录</button><label class="button file-button">导入备份<input type="file" id="backupImport" accept="application/json,.json"></label></div>`;
 }
 function assessment(){
  const previous=(state.sessions||[]).find(s=>s.id===selectedExamResult&&s.status==='finished');if(previous)return examReport(previous);
@@ -75,10 +75,11 @@ function handleLearningAction(b){if(handleWorkflowAction(b))return true;const a=
  if(a==='exam-new'){selectedExamResult=null;render();return true;}
  if(a==='essay-open'||a==='essay-select'){essayId=id;go('essays');return true;}
  if(a==='backup-export'){downloadState();return true;}
- if(a==='backup-restore'){if(!pendingImport)return true;state=window.StudyCoach.migrate(window.StudyScore.migrateState(pendingImport,questions),questions);pendingImport=null;save();$('#modal').close();render();toast('备份已导入，当前记录已替换');return true;}
+ if(a==='backup-restore'){mergePendingBackup();return true;}
  return false;
 }
 let pendingImport=null;
+let backupSelection=0;
 function validateLearningBackup(obj){
  const fail=message=>{throw Error(message||'备份格式不正确，当前记录未更改');};
  const isObject=x=>x&&typeof x==='object'&&!Array.isArray(x);
@@ -106,7 +107,91 @@ function validateLearningBackup(obj){
  if(obj.essayResponses){if(!isObject(obj.essayResponses))fail('材料题记录格式不正确');for(const [id,r] of Object.entries(obj.essayResponses)){const e=(D.essays||[]).find(e=>e.id===id);if(!isObject(r)||typeof r.text!=='string'||!Array.isArray(r.checks)||new Set(r.checks).size!==r.checks.length||r.checks.some(x=>!Number.isInteger(x)||x<0||(e&&x>=e.referencePoints.length)))fail('材料题记录格式不正确');if(e&&r.selfScore!=null&&r.selfScore!==e.referencePoints.reduce((sum,p,j)=>sum+(r.checks.includes(j)?p.maxPoints:0),0))fail('材料题自评分与所选要点不一致');}}
  return obj;
 }
-function prepareBackupImport(file){if(!file)return;if(file.size>15*1024*1024){toast('备份文件过大，请选择本站导出的JSON');return;}file.text().then(text=>{const obj=validateLearningBackup(JSON.parse(text));pendingImport=obj;openModal(toolbar('恢复学习备份')+`<article class="article"><h1>用备份替换当前记录？</h1><p>备份中含 ${obj.read.length} 个已读单元、${Object.keys(obj.answers).length} 道答题记录、${obj.notes.length} 则札记。替换前可先导出当前记录留存。</p><div class="quiz-actions"><button class="button" data-action="backup-export">先导出当前记录</button><button class="button primary" data-action="backup-restore">替换并恢复备份</button></div></article>`);}).catch(e=>toast(e.message||'无法读取备份文件'));}
+function combineRecords(current, incoming, key) {
+  const records = new Map(current.map(record => [key(record), record]));
+  for (const record of incoming) {
+    const id = key(record);
+    if (!records.has(id)) records.set(id, record);
+  }
+  return [...records.values()];
+}
+
+function answerTime(record) {
+  const time = Date.parse(record?.answeredAt);
+  return Number.isFinite(time) ? time : -Infinity;
+}
+
+function attemptIdentity(attempt) {
+  return JSON.stringify([
+    attempt.id, attempt.questionId, [...attempt.selected].sort(),
+    attempt.migratedUnknownDate ? null : attempt.at, attempt.mode, attempt.sessionId
+  ]);
+}
+
+function mergeStudyBackup(current, backup) {
+  const incoming = window.StudyCoach.migrate(window.StudyScore.migrateState(backup, questions), questions);
+  const combined = { ...incoming, ...current };
+  for (const field of ['read', 'historyRead', 'courseRead']) {
+    combined[field] = [...new Set([...current[field], ...incoming[field]])];
+  }
+  for (const field of ['daily', 'dailyPlans', 'questionMeta', 'essayResponses']) {
+    combined[field] = { ...incoming[field], ...current[field] };
+  }
+  combined.notes = combineRecords(current.notes, incoming.notes, note => note.id);
+  combined.attempts = combineRecords(current.attempts, incoming.attempts, attemptIdentity);
+  combined.sessions = combineRecords(current.sessions, incoming.sessions, session => session.id);
+  combined.studyLog = combineRecords(current.studyLog, incoming.studyLog,
+    item => JSON.stringify([item.kind, item.itemId, item.at]));
+  combined.answers = { ...incoming.answers, ...current.answers };
+  for (const [id, answer] of Object.entries(current.answers)) {
+    if (answerTime(backup.answers[id]) > answerTime(answer)) combined.answers[id] = incoming.answers[id];
+  }
+  combined.practiceResume = current.practiceResume || incoming.practiceResume;
+  combined.lastUnit = current.lastUnit || incoming.lastUnit;
+  return combined;
+}
+
+function mergePendingBackup() {
+  if (!pendingImport) return;
+  const combined = mergeStudyBackup(state, pendingImport);
+  if (combined.sessions.filter(session => session.status === 'active').length > 1) {
+    toast('请先交卷，再合并备份中的测验记录。');
+    return;
+  }
+  if (!save(combined)) return;
+  pendingImport = null;
+  restorePractice();
+  $('#modal').close();
+  render();
+  toast('已合并备份，本机做题记录已保留');
+}
+
+async function prepareBackupImport(file) {
+  if (!file) return;
+  const selection = ++backupSelection;
+  pendingImport = null;
+  if (file.size > 15 * 1024 * 1024) {
+    toast('备份文件过大，请选择本站导出的JSON');
+    return;
+  }
+  try {
+    const content = await file.text();
+    if (selection !== backupSelection) return;
+    const backup = validateLearningBackup(JSON.parse(content));
+    pendingImport = backup;
+    openModal(toolbar('导入学习备份')+`<article class="article">
+      <h1>合并学习记录</h1>
+      <p>导入后保留本机做题记录，重复作答记录只计一次。两边都有同一篇札记、收藏或答题提纲时，沿用本机版本。</p>
+      <p>这份备份含 ${Object.keys(backup.answers).length} 道答题记录和 ${backup.notes.length} 则札记。</p>
+      <div class="quiz-actions">
+        <button class="button" data-action="backup-export">先导出本机记录</button>
+        <button class="button primary" data-action="backup-restore">合并备份</button>
+      </div>
+    </article>`);
+  } catch (error) {
+    if (selection === backupSelection) toast(error.message || '无法读取备份文件');
+  }
+}
 function handleLearningInput(e){
  if(e.target.id==='essayAnswer'){const r=saveEssayResponse(e.target.dataset.essay);r.text=e.target.value;r.updatedAt=new Date().toISOString();save();$('#essaySaveStatus').textContent='已自动保存';}
 }
@@ -116,7 +201,10 @@ function handleLearningChange(e){
 
  if(e.target.id==='practiceSubject'){quizSubject=e.target.value;quizIndex=0;resetQuestion();render();}
  if(e.target.id==='practiceYear'){quizYear=e.target.value;quizIndex=0;resetQuestion();render();}
- if(e.target.id==='backupImport')prepareBackupImport(e.target.files?.[0]);
+ if(e.target.id==='backupImport'){
+  prepareBackupImport(e.target.files?.[0]);
+  e.target.value='';
+ }
  if(e.target.dataset.essayCheck!==undefined){const essay=(D.essays||[]).find(x=>x.id===e.target.dataset.essay);if(!essay)return;const r=saveEssayResponse(essay.id),i=Number(e.target.dataset.essayCheck);r.checks=e.target.checked?[...new Set([...r.checks,i])]:r.checks.filter(x=>x!==i);r.selfScore=essay.referencePoints.reduce((sum,p,j)=>sum+(r.checks.includes(j)?p.maxPoints:0),0);r.updatedAt=new Date().toISOString();save();$('#essaySelfScore').textContent=r.selfScore;}
 }
 function handleLearningSubmit(e){if(e.target.id!=='goalForm')return;e.preventDefault();const objective=Number($('#goalObjective').value),total=Number($('#goalTotal').value),minutes=Number($('#goalMinutes').value);if(!Number.isInteger(objective)||objective<0||objective>50||!Number.isInteger(total)||total<0||total>100||!Number.isFinite(minutes)||minutes<5||minutes>300){toast('请检查目标分数和每日分钟数范围');return;}state.goal={objective,total,dailyMinutes:minutes};save();render();toast('冲分目标已保存');}
@@ -212,11 +300,10 @@ const essayReadingCues = {
 
 function essayWritingNote(essay) {
   const cue = essayReadingCues[essay.subject] || '圈出设问里的动作和对象，再找材料里能直接支撑回答的事实。';
-  return `<aside class="essay-writing-note" aria-label="材料题答题注释">
-    <h3>先达标，后反思</h3>
-    <p>${esc(cue)}</p>
-    <details class="study-disclosure">
-      <summary>展开答题注释</summary>
+  return `<details class="essay-writing-note study-disclosure">
+    <summary>先达标，后反思</summary>
+    <div class="essay-writing-note-body">
+      <p>${esc(cue)}</p>
       <ol>
         <li><strong>先看设问。</strong>“为什么”要写出原因或成立条件，“如何理解”要说清题目中容易被误解的判断。</li>
         <li><strong>先给结论，再解释。</strong>每小问写出所用原理或史实，指出材料中的一个具体细节，再写一句这个细节为什么支持结论。</li>
@@ -224,8 +311,8 @@ function essayWritingNote(essay) {
         <li><strong>考完再换一个条件。</strong>问自己换一个案例、对象或时点，原来的结论还能成立吗？为什么？</li>
       </ol>
       <a class="text-link" href="#philosophy">用原文与材料联读练习</a>
-    </details>
-  </aside>`;
+    </div>
+  </details>`;
 }
 
 function essayReflection(essay) {
