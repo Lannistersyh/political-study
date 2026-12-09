@@ -70,6 +70,26 @@
 
 ## 技术与验证
 
-静态HTML/CSS/JavaScript；PDF.js（Apache 2.0）在站内渲染原文。无需后台数据库。`npm run check` 检查脚本语法。评分引擎18项、整合交互33项、每日计划8项、手机入口10项检验通过；浏览器复核收藏与归因、刷新续练、测验标记/交卷检查、报告筛选和桌面/手机布局。开发核验脚本与原始抽取资料位于未上传的 `tools/`、`reference/`。
+静态HTML/CSS/JavaScript；PDF.js（Apache 2.0）在站内渲染原文。无需后台数据库。`npm run check` 检查脚本语法。评分引擎18项、整合交互33项、每日计划8项、手机入口10项检验通过；浏览器复核收藏与归因、刷新续练、测验标记/交卷检查、报告筛选和桌面/手机布局。开发核验脚本与原始抽取资料位于 `tools/`、`reference/`，已随本仓库备份。
+
+## 线上部署
+
+站点托管在 GitHub Pages：https://lannistersyh.github.io/political-study/
+
+仓库 `Lannistersyh/political-study` 有两个分支：`main` 为源码与本 README，`gh-pages` 只放构建后的静态站点，Pages 从 `gh-pages` 分支的根目录发布。更新流程：
+
+```sh
+npm run build && npm run check          # 重新构建并检查语法
+
+export GIT_INDEX_FILE=/tmp/ghpages.index
+rm -f "$GIT_INDEX_FILE"
+( cd dist && GIT_DIR=../.git GIT_INDEX_FILE=/tmp/ghpages.index git add -A . )
+TREE=$(GIT_INDEX_FILE=/tmp/ghpages.index git write-tree)
+COMMIT=$(git commit-tree "$TREE" -p "$(git rev-parse gh-pages)" -m "Deploy: $(date '+%Y-%m-%d %H:%M')")
+git update-ref refs/heads/gh-pages "$COMMIT"
+git push origin main gh-pages
+```
+
+推送后 1–2 分钟内自动重新发布。注意 `docs/` 下的真题解析与教材扫描件随公开仓库一同公开。
 
 所有原始下载文件保持不变。部署资料为单独生成的阅读副本。
