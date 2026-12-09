@@ -43,11 +43,25 @@ function personalUnderstanding(item) {
   </section>`;
 }
 
+function choicePhilosophyPanel(question) {
+  const entry = D.choicePhilosophy?.[question.id];
+  if (!entry) return '';
+  const termsHtml = (entry.terms || []).map(item =>
+    `<div class="phil-term-item"><dt>${esc(item.term)}</dt><dd>${esc(item.analysis)}</dd></div>`
+  ).join('');
+  return `<section class="philosophy-analysis" aria-label="术语拆解与哲学思维链">
+    <div class="phil-heading"><h4>术语拆解与哲学思维链</h4><span>概念界定 · 逻辑推演</span></div>
+    ${termsHtml ? `<dl class="phil-terms">${termsHtml}</dl>` : ''}
+    <div class="phil-chain"><h5>哲学思维链</h5><p>${esc(entry.chain)}</p></div>
+  </section>`;
+}
+
 function choiceExplanation(question) {
   const explanation = question.explanation?.trim();
   return `${explanation
     ? `<section class="reference-explanation"><h4>参考解析</h4><p>${esc(question.explanation)}</p></section>`
     : '<p class="muted">这道题目前附有参考答案和原题来源。</p>'}
+    ${choicePhilosophyPanel(question)}
     ${personalUnderstanding(question)}`;
 }
 function questionReflection(q){

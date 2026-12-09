@@ -177,6 +177,81 @@
   background: var(--paper);
   border-left: 2px solid var(--line);
 }
+.philosophy-analysis {
+  margin: 18px 0;
+  padding: 16px 18px;
+  border: 1px solid #dfd4c2;
+  border-left: 3px solid #6f2d2b;
+  background: #fbf8f1;
+  text-align: left;
+}
+.phil-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.phil-heading h4 {
+  margin: 0;
+  color: #6f2d2b;
+  font: 600 1.08rem/1.5 var(--serif);
+}
+.phil-heading > span {
+  font-size: 10px;
+  color: #93816a;
+  letter-spacing: .5px;
+  white-space: nowrap;
+}
+.phil-terms {
+  margin: 12px 0 0;
+  padding: 0;
+}
+.phil-term-item {
+  margin: 0 0 11px;
+  padding: 10px 12px;
+  background: var(--white);
+  border: 1px solid #e9e0d1;
+  border-radius: 2px;
+}
+.phil-term-item:last-child {
+  margin-bottom: 0;
+}
+.phil-term-item dt {
+  margin: 0 0 4px;
+  font: 600 .95rem/1.5 var(--serif);
+  color: var(--red);
+}
+.phil-term-item dd {
+  margin: 0;
+  font-size: .95rem;
+  line-height: 1.75;
+  color: var(--ink, #2f261c);
+}
+.phil-chain {
+  margin-top: 13px;
+  padding: 12px 14px;
+  background: #f3ece0;
+  border-left: 2px solid #9d5b49;
+}
+.phil-chain h5 {
+  margin: 0 0 5px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #6f2d2b;
+}
+.phil-chain p {
+  margin: 0;
+  font-size: .96rem;
+  line-height: 1.8;
+  color: #3a2f23;
+}
 @media (max-width: 700px) {
   .essay-deep-analysis { padding: 12px; }
+  .philosophy-analysis { padding: 14px 13px; margin: 16px 0; }
+  .phil-heading h4 { font-size: 1rem; }
+  .phil-term-item { padding: 9px 11px; }
+  .phil-term-item dd, .phil-chain p { font-size: .94rem; line-height: 1.85; }
 }
