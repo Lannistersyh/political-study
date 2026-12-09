@@ -1,0 +1,80 @@
+{
+  "exam-analysis": {
+    "bytes": 16602180,
+    "pages": 156,
+    "dpi": 120,
+    "jpegQuality": 62,
+    "samplePage": 11,
+    "sampleNonwhite": 0.1517,
+    "seconds": 10.7,
+    "sampleVisuallyInspected": true,
+    "sampleVisualResult": "Content present, layout intact, Chinese text readable at sample resolution"
+  },
+  "recent-exams": {
+    "bytes": 3481778,
+    "pages": 40,
+    "dpi": 120,
+    "jpegQuality": 62,
+    "samplePage": 11,
+    "sampleNonwhite": 0.1129,
+    "seconds": 2.7,
+    "sampleVisuallyInspected": true,
+    "sampleVisualResult": "Content present, layout intact, Chinese text readable at sample resolution"
+  },
+  "exam-papers": {
+    "bytes": 9486855,
+    "pages": 108,
+    "dpi": 120,
+    "jpegQuality": 62,
+    "samplePage": 11,
+    "sampleNonwhite": 0.1095,
+    "seconds": 7.4,
+    "sampleVisuallyInspected": true,
+    "sampleVisualResult": "Content present, layout intact, Chinese text readable at sample resolution"
+  },
+  "marx1844": {
+    "renderedPages": 343,
+    "pageCount": 343,
+    "renderErrors": [],
+    "nearBlankPages": [
+      20,
+      162
+    ],
+    "requiredPagesChecked": [
+      65,
+      68,
+      69,
+      70,
+      71,
+      72,
+      75,
+      76,
+      93,
+      94,
+      95,
+      96,
+      98,
+      99,
+      100,
+      101,
+      102,
+      103,
+      104,
+      105,
+      116,
+      117,
+      120,
+      121,
+      135,
+      136,
+      143,
+      144,
+      155,
+      157,
+      158,
+      159
+    ],
+    "requiredPagesNonblank": true,
+    "textPreserved": true
+  }
+}

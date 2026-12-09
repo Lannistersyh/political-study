@@ -1,0 +1,69 @@
+[
+  {
+    "file": "assets/founding.jpg",
+    "title": "董希文《开国大典》",
+    "sourceUrl": "https://www.khanacademy.org/humanities/art-asia/imperial-china/x97ec695a:people-s-republic-of-china-1949present/a/dong-xiwen-the-founding-of-the-nation",
+    "imageUrl": "https://cdn.kastatic.org/ka-content-images/a7329e26c43c953259587df3640d9757357c5ae2.jpg",
+    "license": "来源页未核验到明确可复用许可",
+    "licenseUrl": "",
+    "credit": "董希文；中国国家博物馆藏；图片来源 Khan Academy 教学页面",
+    "sourceCredit": "Khan Academy / Smarthistory",
+    "changes": "由2337×1395缩小为1600×955 JPEG；页面可通过CSS裁切展示",
+    "note": "画作与复制版说明请参照中国国家博物馆资料 https://www.chnmuseum.cn/portals/0/web/zt/fuxing/picture_atc_70.html 。未将该图片标为公有领域或CC授权。"
+  },
+  {
+    "file": "assets/founding-museum.jpg",
+    "title": "国家博物馆中的《开国大典》展陈",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Founding_Ceremony_B.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/e/e8/Founding_Ceremony_B.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "credit": "Gary Greenbaum/Wikipedia (Wehwalt)",
+    "sourceCredit": "Own work",
+    "changes": "缩小尺寸并转换为 JPEG；页面可通过 CSS 裁切展示"
+  },
+  {
+    "file": "assets/mao.jpg",
+    "title": "毛泽东肖像（1950）",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Mao_Zedong_1950_Portrait_(3x4_cropped).jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/0/05/Mao_Zedong_1950_Portrait_%283x4_cropped%29.jpg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Chen Zhengqing (1917–1966)",
+    "sourceCredit": "https://newsroom.ap.org/editorial-photos-videos/detail?itemid=dfab0b3b1ce5da11af9f0014c2589dfb&mediatype=photo",
+    "changes": "缩小尺寸并转换为 JPEG；页面可通过 CSS 裁切展示"
+  },
+  {
+    "file": "assets/marx.jpg",
+    "title": "马克思肖像",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Karl_Marx_001.jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/d/d4/Karl_Marx_001.jpg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "John Jabez Edwin Mayall",
+    "sourceCredit": "International Institute of Social History",
+    "changes": "缩小尺寸并转换为 JPEG；页面可通过 CSS 裁切展示"
+  },
+  {
+    "file": "assets/engels.jpg",
+    "title": "恩格斯肖像",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Friedrich_Engels_portrait_(cropped).jpg",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/2/21/Friedrich_Engels_portrait_%28cropped%29.jpg",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "William Hall (1826–ca. 1898) (cropped and sepia tone removed)",
+    "sourceCredit": "File:Friedrich_Engels_portrait.jpg",
+    "changes": "缩小尺寸并转换为 JPEG；页面可通过 CSS 裁切展示"
+  },
+  {
+    "file": "assets/manifesto.jpg",
+    "title": "《共产党宣言》1848年德文初版封面",
+    "sourceUrl": "https://commons.wikimedia.org/wiki/File:Communist-manifesto.png",
+    "imageUrl": "https://upload.wikimedia.org/wikipedia/commons/8/86/Communist-manifesto.png",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "credit": "Friedrich Engels, Karl Marx",
+    "sourceCredit": "from https://www.britannica.com/topic/The-Communist-Manifesto",
+    "changes": "缩小尺寸并转换为 JPEG；页面可通过 CSS 裁切展示"
+  }
+]

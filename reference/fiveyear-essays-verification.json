@@ -1,0 +1,179 @@
+{
+  "verifiedAt": "2026-11-17",
+  "essayFile": "reference/fiveyear-essays.json",
+  "count": 20,
+  "coverage": {
+    "2022": {
+      "numbers": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "count": 5,
+      "referenceKind": "teaching"
+    },
+    "2023": {
+      "numbers": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "count": 5,
+      "referenceKind": "teaching"
+    },
+    "2025": {
+      "numbers": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "count": 5,
+      "referenceKind": "provided"
+    },
+    "2026": {
+      "numbers": [
+        34,
+        35,
+        36,
+        37,
+        38
+      ],
+      "count": 5,
+      "referenceKind": "teaching"
+    }
+  },
+  "checks": {
+    "jsonValid": true,
+    "uniqueIds": true,
+    "allScoreMax10": true,
+    "allRubricWeightsSum10": true,
+    "allSubquestionWeightsMatchPrompt": true,
+    "allMaterialsMarkedAsSummary": true,
+    "allTeachingItemsHaveVerifiableReferenceSources": true,
+    "browserTabsOpened": 0
+  },
+  "sourceCaveats": [
+    "2022、2023未在用户提供PDF中发现材料分析题。采用已下载核验的公开网络整理试题，设问作忠实学习转述、材料作原创摘要；网络参考解析没有冒称官方答案，也没有用作官方评分细则。",
+    "2022研线网PDF的实际文件共19页，页眉误印“共20页”；JSON questionPages按从1开始的实际PDF页序。静态下载成功，但部分浏览抓取服务对此URL返回403。",
+    "2023西安外事学院存档在分析题部分将小问连续编号为34—43；使用另一份21页PDF核对34—38大题顺序及小问分值，不能照搬该大学稿的小问编号。",
+    "2025五道参考要点依据用户《政治近3年试卷》PDF第27—28页所附辅导参考答案归纳；教学自评权重是本项目整理，不是官方评分细则。",
+    "2026用户PDF第40页未收录材料分析题参考答案。五题明确标teaching，依据题意、课程原理及所列权威原典原创整理；大学存档仅用于交叉核对题意，未将其部分不严谨解析作为标准答案。",
+    "所有questionPages是题目页；sourcePages只记录2025实际答案依据页。teaching项sourcePages为空，避免将材料页冒充答案页。"
+  ],
+  "verifiedQuestionUrls": [
+    "https://www.yanxian.org/uploadfile/2022/1025/20221025022716402.pdf",
+    "https://cq.xhd.cn/m/info/kaoyn/911426.html",
+    "https://31202860.s21i.faiusr.com/61/ABUIABA9GAAg0OyMvQYo6OiH2QQ.pdf",
+    "https://edu.xaiu.edu.cn/__local/B/5D/FB/AF895813552BB0550814AD8B746_740F3257_71E04.pdf",
+    "https://szkb.wsyu.edu.cn/2026/0902/c882a170494/page.htm"
+  ],
+  "questionPageMap": {
+    "2022": {
+      "34": [
+        13,
+        14
+      ],
+      "35": [
+        14,
+        15
+      ],
+      "36": [
+        15,
+        16
+      ],
+      "37": [
+        16,
+        17
+      ],
+      "38": [
+        18,
+        19
+      ]
+    },
+    "2023": {
+      "34": [
+        8,
+        9
+      ],
+      "35": [
+        9,
+        10
+      ],
+      "36": [
+        10,
+        11
+      ],
+      "37": [
+        11,
+        12
+      ],
+      "38": [
+        12,
+        13
+      ]
+    },
+    "2025": {
+      "34": [
+        23
+      ],
+      "35": [
+        24
+      ],
+      "36": [
+        24,
+        25
+      ],
+      "37": [
+        25,
+        26
+      ],
+      "38": [
+        26
+      ]
+    },
+    "2026": {
+      "34": [
+        35
+      ],
+      "35": [
+        36
+      ],
+      "36": [
+        36,
+        37
+      ],
+      "37": [
+        37,
+        38
+      ],
+      "38": [
+        38,
+        39
+      ]
+    }
+  },
+  "answerPageMap2025": {
+    "34": [
+      27
+    ],
+    "35": [
+      27,
+      28
+    ],
+    "36": [
+      28
+    ],
+    "37": [
+      28
+    ],
+    "38": [
+      28
+    ]
+  }
+}

@@ -1,0 +1,34 @@
+[
+  {
+    "id": "marx1844",
+    "title": "马克思《1844年经济学哲学手稿》（2014）",
+    "pages": 343,
+    "file": "docs/marx1844.pdf",
+    "originalBytes": 18420318,
+    "bytes": 18283160
+  },
+  {
+    "id": "exam-analysis",
+    "title": "政治讲真题-试卷解析",
+    "pages": 156,
+    "file": "docs/exam-analysis.pdf",
+    "originalBytes": 237157809,
+    "bytes": 16602180
+  },
+  {
+    "id": "recent-exams",
+    "title": "政治近3年试卷",
+    "pages": 40,
+    "file": "docs/recent-exams.pdf",
+    "originalBytes": 45316464,
+    "bytes": 3481778
+  },
+  {
+    "id": "exam-papers",
+    "title": "政治讲真题-试卷分册",
+    "pages": 108,
+    "file": "docs/exam-papers.pdf",
+    "originalBytes": 138022531,
+    "bytes": 9486855
+  }
+]

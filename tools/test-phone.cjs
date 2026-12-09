@@ -1,0 +1,30 @@
+'use strict';
+const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict'),vm=require('node:vm');
+const root=path.resolve(__dirname,'..'),Phone=require('../dist/phone.js'),manifest=JSON.parse(fs.readFileSync(path.join(root,'dist/manifest.webmanifest'),'utf8')),html=fs.readFileSync(path.join(root,'dist/index.html'),'utf8');let passed=0;
+function test(name,fn){fn();passed++;console.log('PASS '+name);}
+test('iPhone and desktop-mode iPad are recognised while desktop Macs are excluded',()=>{assert(Phone.isAppleMobile({userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X)'}));assert(Phone.isAppleMobile({platform:'MacIntel',maxTouchPoints:5}));assert(!Phone.isAppleMobile({platform:'MacIntel',maxTouchPoints:0,userAgent:'Mac OS X'}));assert(!Phone.isAppleMobile({userAgent:'Android Chrome'}));});
+test('installed mode supports both standard media and the iOS standalone flag',()=>{assert(Phone.isStandalone({displayMode:true}));assert(Phone.isStandalone({iosStandalone:true}));assert(!Phone.isStandalone({displayMode:false,iosStandalone:false}));});
+test('hint only appears on Apple mobile home and is suppressed after install or dismissal',()=>{assert(Phone.shouldShowHint({appleMobile:true,hash:'#home'}));assert(Phone.shouldShowHint({appleMobile:true,hash:''}));for(const extra of [{standalone:true},{dismissed:true},{hash:'#assessment'},{hash:'#practice'},{appleMobile:false}])assert(!Phone.shouldShowHint({appleMobile:true,hash:'#home',...extra}));});
+test('manifest launches the existing site home in a standalone window with a stable identity',()=>{assert.equal(manifest.id,'/');assert.equal(manifest.start_url,'/#home');assert.equal(manifest.scope,'/');assert.equal(manifest.display,'standalone');assert.equal(manifest.short_name,'政治书房');assert(manifest.icons.some(x=>x.sizes==='192x192'));assert(manifest.icons.some(x=>x.sizes==='512x512'));});
+test('manifest and Apple icon links preserve private-site credentials and viewport safe areas',()=>{assert(/rel="manifest"[^>]*crossorigin="use-credentials"/.test(html));assert(/viewport-fit=cover/.test(html));assert(/apple-mobile-web-app-capable" content="yes"/.test(html));assert(/apple-mobile-web-app-title" content="政治书房"/.test(html));assert(/rel="apple-touch-icon"/.test(html));});
+test('all app icons are opaque RGB PNGs at declared dimensions',()=>{for(const [file,size]of[['apple-touch-icon.png',180],['app-icon-192.png',192],['app-icon-512.png',512]]){const bytes=fs.readFileSync(path.join(root,'dist/assets',file));assert.equal(bytes.subarray(1,4).toString(),'PNG');assert.equal(bytes.readUInt32BE(16),size);assert.equal(bytes.readUInt32BE(20),size);assert.equal(bytes[25],2);}});
+test('mobile lifecycle restores the clock and hides hints after installation without altering study storage',()=>{
+ const handlers={},events={},nodes=new Map(),session=new Map();const get=s=>{if(!nodes.has(s))nodes.set(s,{hidden:true,classList:{toggle(){}}});return nodes.get(s);};
+ const doc={readyState:'loading',visibilityState:'hidden',body:get('body'),querySelector:get,addEventListener:(name,fn)=>handlers[name]=fn};const mode={matches:false,addEventListener:(name,fn)=>events.modeChange=fn};let ticks=0;
+ const win={document:doc,navigator:{userAgent:'iPhone'},location:{hash:'#home'},sessionStorage:{getItem:key=>session.get(key),setItem:(key,value)=>session.set(key,value)},matchMedia:()=>mode,addEventListener:(name,fn)=>events[name]=fn};
+ const ctx={window:win,document:doc,tickExam:()=>ticks++};vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'dist/phone.js'),'utf8'),ctx);
+ events.load();assert.equal(get('#phoneInstallHint').hidden,false);mode.matches=true;events.modeChange();assert.equal(get('#phoneInstallHint').hidden,true);events.pageshow();assert.equal(ticks,1);handlers.visibilitychange();assert.equal(ticks,1);doc.visibilityState='visible';handlers.visibilitychange();assert.equal(ticks,2);
+});
+function refreshEnvironment({exam=null,canSave=true}={}){
+ const handlers={},calls=[],record={notes:['原有札记'],read:['marx-01'],answers:{qid:{selected:['B']}}};
+ const doc={readyState:'loading',body:{classList:{toggle(){}}},querySelector:()=>null,addEventListener:(name,fn)=>handlers[name]=fn};
+ const stored=new Map([['principles-times-v1',JSON.stringify(record)]]);const storage={getItem:key=>stored.get(key),setItem:(key,value)=>stored.set(key,value),clear:()=>{stored.clear();calls.push('clear');}};
+ const win={document:doc,navigator:{},localStorage:storage,location:{hash:'#home',reload:()=>calls.push('reload')},matchMedia:()=>({matches:false,addEventListener(){}}),addEventListener(){},sessionStorage:{getItem(){return null}}};
+ const ctx={window:win,document:doc,storageOK:true,activeExam:()=>exam,toast:message=>calls.push(message),save:()=>{calls.push('save');if(canSave)storage.setItem('principles-times-v1',JSON.stringify(record));ctx.storageOK=canSave;}};
+ vm.createContext(ctx);vm.runInContext(fs.readFileSync(path.join(root,'dist/phone.js'),'utf8'),ctx);
+ return{calls,record,stored,click:()=>handlers.click({target:{closest:()=>({dataset:{phoneAction:'reload'}})}})};
+}
+test('content refresh saves study state before reload and never clears records',()=>{const e=refreshEnvironment();e.click();assert.deepEqual(e.calls,['save','reload']);assert.deepEqual(e.record.notes,['原有札记']);assert.deepEqual(JSON.parse(e.stored.get('principles-times-v1')).read,['marx-01']);assert.deepEqual(JSON.parse(e.stored.get('principles-times-v1')).notes,['原有札记']);});
+test('content refresh waits until an active timed exam has been submitted',()=>{const e=refreshEnvironment({exam:{id:'running'}});e.click();assert(!e.calls.includes('reload'));assert(!e.calls.includes('save'));assert(e.calls.some(message=>message.includes('先交卷')));});
+test('failed study storage prevents reload and offers a backup first',()=>{const e=refreshEnvironment({canSave:false});e.click();assert.equal(e.calls[0],'save');assert(!e.calls.includes('reload'));assert(e.calls.some(message=>message.includes('备份')));});
+console.log('Completed '+passed+' phone-app checks.');

@@ -1,0 +1,155 @@
+{
+  "id": "western-marxism",
+  "title": "西方马克思主义概论（第二版）",
+  "author": "衣俊卿",
+  "edition": "北京大学出版社，2019年8月第2版；2021年7月第3次印刷",
+  "isbn": "978-7-301-30659-8",
+  "pages": 424,
+  "file": "docs/western-marxism-1.pdf",
+  "parts": [
+    {
+      "file": "docs/western-marxism-1.pdf",
+      "startPage": 1,
+      "endPage": 176,
+      "bytes": 18649688
+    },
+    {
+      "file": "docs/western-marxism-2.pdf",
+      "startPage": 177,
+      "endPage": 313,
+      "bytes": 14768479
+    },
+    {
+      "file": "docs/western-marxism-3.pdf",
+      "startPage": 314,
+      "endPage": 424,
+      "bytes": 11789201
+    }
+  ],
+  "originalBytes": 76160805,
+  "bytes": 45207368,
+  "description": "哲学拓展参考：从物化、社会批判、交往行为到日常生活，延伸《1844手稿》的阅读。",
+  "pageConvention": "正文书内页码加6即PDF文件页序。全书按原顺序分段载入，阅读窗口始终显示全书PDF页序。",
+  "chapters": [
+    {
+      "id": "western-00",
+      "title": "导论",
+      "bookPage": 1,
+      "pdfPage": 7,
+      "label": "导论"
+    },
+    {
+      "id": "western-01",
+      "title": "卢卡奇的物化理论和辩证法思想",
+      "bookPage": 15,
+      "pdfPage": 21,
+      "label": "第1章"
+    },
+    {
+      "id": "western-02",
+      "title": "科尔施的马克思主义观",
+      "bookPage": 47,
+      "pdfPage": 53,
+      "label": "第2章"
+    },
+    {
+      "id": "western-03",
+      "title": "葛兰西的市民社会理论和实践哲学构想",
+      "bookPage": 67,
+      "pdfPage": 73,
+      "label": "第3章"
+    },
+    {
+      "id": "western-04",
+      "title": "布洛赫的乌托邦精神论和希望哲学",
+      "bookPage": 91,
+      "pdfPage": 97,
+      "label": "第4章"
+    },
+    {
+      "id": "western-05",
+      "title": "霍克海默和阿多诺的社会批判理论",
+      "bookPage": 122,
+      "pdfPage": 128,
+      "label": "第5章"
+    },
+    {
+      "id": "western-06",
+      "title": "马尔库塞和弗洛姆的性格结构批判理论",
+      "bookPage": 171,
+      "pdfPage": 177,
+      "label": "第6章"
+    },
+    {
+      "id": "western-07",
+      "title": "哈贝马斯的交往行为理论",
+      "bookPage": 226,
+      "pdfPage": 232,
+      "label": "第7章"
+    },
+    {
+      "id": "western-08",
+      "title": "萨特的存在主义马克思主义",
+      "bookPage": 266,
+      "pdfPage": 272,
+      "label": "第8章"
+    },
+    {
+      "id": "western-09",
+      "title": "阿尔都塞的结构主义马克思主义",
+      "bookPage": 308,
+      "pdfPage": 314,
+      "label": "第9章"
+    },
+    {
+      "id": "western-10",
+      "title": "列斐伏尔的日常生活批判和都市革命思想",
+      "bookPage": 342,
+      "pdfPage": 348,
+      "label": "第10章"
+    }
+  ],
+  "verification": {
+    "editionPage": 4,
+    "contentsPages": [
+      5,
+      6
+    ],
+    "chapterStartPages": [
+      7,
+      21,
+      53,
+      73,
+      97,
+      128,
+      177,
+      232,
+      272,
+      314,
+      348
+    ],
+    "reviewedPages": [
+      4,
+      5,
+      6,
+      7,
+      21,
+      23,
+      34,
+      53,
+      73,
+      97,
+      128,
+      177,
+      222,
+      232,
+      272,
+      314,
+      348,
+      350,
+      363,
+      424
+    ],
+    "method": "核对版权页、目录及各章起始页；保留全部424页与原OCR文字，优化扫描图片并按章节边界分段载入。"
+  }
+}

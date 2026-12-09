@@ -1,0 +1,16 @@
+'use strict';
+const assert=require('node:assert/strict'),Coach=require('../dist/coach.js');
+const now=new Date(2026,10,15,12,0,0).getTime(),at=ms=>new Date(ms).toISOString();
+const bank=['theory','china','history','ethics','current'].flatMap((subject,i)=>[0,1,2].map(n=>({id:subject+'-'+n,subject,type:n?'multi':'single'})));
+const units=[{id:'u1'},{id:'u2'}];
+const state=()=>({goal:{dailyMinutes:45},read:[],answers:{},attempts:[],sessions:[],notes:[{id:'n',body:'保留'}]});
+let count=0;function test(name,fn){fn();count++;console.log('PASS '+name);}
+test('new questions rotate through subjects and contain no duplicate IDs',()=>{const p=Coach.makePlan(state(),bank,units,now);assert.equal(p.questionIds.length,10);assert.equal(new Set(p.questionIds).size,10);assert.deepEqual(p.newIds.slice(0,5),['theory-0','china-0','history-0','ethics-0','current-0']);});
+test('due wrong answers are prioritised ahead of older correct review items',()=>{const s=state();s.answers={'theory-0':{selected:['A'],correct:true,nextReviewAt:at(now-3*864e5)},'current-2':{selected:['B'],correct:false,nextReviewAt:at(now-864e5)}};const p=Coach.makePlan(s,bank,units,now);assert.deepEqual(p.reviewIds,['current-2','theory-0']);assert.equal(p.questionIds[0],'current-2');});
+test('unanswered exam grades do not count as completed daily practice',()=>{const s=state(),p=Coach.makePlan(s,bank,units,now);s.attempts=[{questionId:p.newIds[0],selected:[],at:at(now)}];assert.equal(Coach.planStatus(p,s,now).done,0);s.attempts.push({questionId:p.newIds[0],selected:['A'],at:at(now)});assert.equal(Coach.planStatus(p,s,now).done,1);});
+test('previous-day and undated migrated answers do not satisfy today tasks',()=>{const s=state(),p=Coach.makePlan(s,bank,units,now);s.attempts=[{questionId:p.newIds[0],selected:['A'],at:at(now-864e5)},{questionId:p.newIds[1],selected:['A'],at:at(now),migratedUnknownDate:true}];assert.equal(Coach.planStatus(p,s,now).done,0);});
+test('daily reading continues the last opened unread unit',()=>{const s=state();s.lastUnit='u2';assert.equal(Coach.makePlan(s,bank,units,now).readingId,'u2');s.read=['u2'];assert.equal(Coach.makePlan(s,bank,units,now).readingId,'u1');});
+test('finished question banks still offer remaining original reading',()=>{const s=state();for(const q of bank)s.answers[q.id]={selected:['A'],correct:true,nextReviewAt:at(now+864e5)};const p=Coach.makePlan(s,bank,units,now);assert.equal(p.questionIds.length,0);assert.equal(p.readingId,'u1');assert.equal(Coach.planStatus(p,s,now).total,1);});
+test('extra-state migration preserves records and sanitises malformed flags',()=>{const s=state();s.sessions=[{questionIds:['theory-0'],flaggedIds:['unknown','theory-0','theory-0']}];s.questionMeta={'theory-0':{saved:true,reason:'bad',note:'保留文字'},unknown:{saved:true}};const m=Coach.migrate(s,bank);assert.equal(m.notes[0].body,'保留');assert.deepEqual(m.sessions[0].flaggedIds,['theory-0']);assert.equal(m.questionMeta['theory-0'].reason,'unassigned');assert.equal(m.questionMeta['theory-0'].note,'保留文字');assert(!m.questionMeta.unknown);});
+test('short daily targets produce a smaller, bounded practice group',()=>{const s=state();s.goal.dailyMinutes=5;assert.equal(Coach.makePlan(s,bank,units,now).questionIds.length,3);});
+console.log('Completed '+count+' coaching checks.');
