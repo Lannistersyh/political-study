@@ -1,5 +1,5 @@
 'use strict';
-let reviewView='wrong',reviewReason='all',examReviewFilter='all';
+let reviewView='wrong',reviewReason='all',examReviewFilter='all',glossarySource='essay',glossarySubject='all',glossaryQuery='';
 function ensureDailyPlan(){
  const key=window.StudyCoach.localDate(Date.now());state.dailyPlans??={};let plan=state.dailyPlans[key];
  const known=new Set(questions.map(q=>q.id));
@@ -111,8 +111,111 @@ function enhancedExamReport(s){
  <section class="paper-panel"><div class="section-heading"><h2>按科目复盘</h2><a href="#progress" class="text-link">查看长期进度 →</a></div><div class="report-subjects">${Object.entries(SHORT_SUBJECTS).map(([id,t])=>{const qs=list.filter(q=>q.subject===id);if(!qs.length)return '';const earned=qs.reduce((a,q)=>a+window.StudyScore.grade(q,s.answers[q.id]||[]).points,0),max=qs.reduce((a,q)=>a+window.StudyScore.pointsFor(q),0);return `<div><small>${t}</small><b>${earned} / ${max}</b><span>${qs.length} 题</span></div>`;}).join('')}</div>${wrong.length?`<div class="report-next-step"><p>本次有 <b>${wrong.length}</b> 道失分题。先补判断方法，再重练一遍。</p><button class="button primary" data-action="exam-retry-lost" data-id="${s.id}">只练本次失分题 →</button></div>`:'<p class="fine-print">本次全部答对，可在间隔复习中再次检验记忆。</p>'}</section>
  <section class="lower-section"><div class="section-heading"><h2>逐题回看，补上失分原因</h2><span class="subtle">${shown.length} / ${list.length} 题</span></div><div class="filters">${[['all','全部题目'],['wrong','只看失分'],['unanswered','只看未答'],['saved','已收藏']].map(([id,t])=>`<button class="chip ${examReviewFilter===id?'active':''}" data-action="exam-review-filter" data-filter="${id}">${t}</button>`).join('')}</div><div class="exam-review-list">${shown.map(q=>{const a=s.answers[q.id]||[],g=window.StudyScore.grade(q,a),i=list.findIndex(x=>x.id===q.id);return `<details class="exam-review-item ${g.correct?'is-correct':'is-wrong'}"><summary><span>${String(i+1).padStart(2,'0')}</span><b>${esc(q.prompt)}</b><em>${g.points}/${g.maxPoints}</em></summary><div class="exam-review-body"><div class="review-card-top"><p>你的答案：${a.length?a.join('、'):'未作答'}　参考答案：${q.answer.join('、')}</p>${questionSaveButton(q)}</div>${q.options.map(o=>`<p class="${q.answer.includes(o.key)?'correct-text':''}">${o.key}. ${esc(o.text)}</p>`).join('')}${choiceExplanation(q)}${questionReflection(q)}<div class="source-box">参考答案与原题${questionSources(q)}</div></div></details>`;}).join('')||'<div class="paper-panel"><p class="muted">当前筛选下没有题目。</p></div>'}</div></section>`;
 }
+function collectGlossaryTerms() {
+  const items = [];
+  for (const essay of D.essays || []) {
+    const guide = D.essayDeepNotes?.[essay.id];
+    if (!guide?.parts) continue;
+    guide.parts.forEach((part, index) => {
+      for (const t of part.terms || []) {
+        items.push({
+          source: 'essay',
+          id: essay.id,
+          action: 'essay-open',
+          subject: essay.subject,
+          year: essay.year,
+          location: `${essay.year}年 · 第${essay.number || essay.originalNumber}题 第${index + 1}问`,
+          questionTitle: essay.title,
+          term: t.term,
+          tag: t.tag || `${SHORT_SUBJECTS[essay.subject] || '综合'}专业术语`,
+          meaning: t.meaning || t.analysis || '',
+          bridge: t.bridge || ''
+        });
+      }
+    });
+  }
+  for (const q of questions || []) {
+    const entry = D.choicePhilosophy?.[q.id];
+    if (!entry?.terms) continue;
+    for (const t of entry.terms) {
+      items.push({
+        source: 'choice',
+        id: q.id,
+        action: 'go-question',
+        subject: q.subject,
+        year: q.year || '',
+        location: `${q.year || '历年'} · ${q.originalNumber ? '第' + q.originalNumber + '题' : q.topic}`,
+        questionTitle: q.prompt.slice(0, 48) + (q.prompt.length > 48 ? '…' : ''),
+        term: t.term,
+        tag: `${SHORT_SUBJECTS[q.subject] || '综合'}概念`,
+        meaning: t.analysis || '',
+        bridge: ''
+      });
+    }
+  }
+  return items;
+}
+
+function renderGlossaryList() {
+  const all = collectGlossaryTerms();
+  const q = glossaryQuery.trim().toLowerCase();
+  const filtered = all.filter(item =>
+    (glossarySource === 'all' || item.source === glossarySource) &&
+    (glossarySubject === 'all' || item.subject === glossarySubject) &&
+    (!q || [item.term, item.tag, item.meaning, item.bridge, item.location, item.questionTitle].join('\n').toLowerCase().includes(q))
+  );
+  const countNode = $('#glossaryCount');
+  if (countNode) countNode.textContent = `共收录 ${all.length} 条 · 当前显示 ${filtered.length} 条`;
+  const listNode = $('#glossaryResults');
+  if (!listNode) return;
+  listNode.innerHTML = filtered.length
+    ? `<div class="glossary-grid">${filtered.slice(0, 120).map(item => `
+      <article class="glossary-card">
+        <div class="glossary-card-top">
+          <span class="glossary-tag">${esc(item.tag)}</span>
+          <small>${esc(SHORT_SUBJECTS[item.subject] || '综合')} · ${esc(item.location)}</small>
+        </div>
+        <h3>${esc(item.term)}</h3>
+        <p class="glossary-meaning">${esc(item.meaning)}</p>
+        ${item.bridge ? `<p class="glossary-bridge"><strong>哲学与考场转换</strong>${esc(item.bridge)}</p>` : ''}
+        <button class="text-link" data-action="${item.action}" data-id="${esc(item.id)}">查看原题精读 ↗</button>
+      </article>`).join('')}</div>${filtered.length > 120 ? `<p class="fine-print">已显示前 120 条，可继续输入关键词或切换科目缩小范围。</p>` : ''}`
+    : '<div class="empty-state" style="padding:36px 20px"><h2>未匹配到相关政治术语</h2><p>可以清除搜索词或切换筛选范围查看全部术语。</p></div>';
+}
+
+function openGlossary(opts = {}) {
+  if (opts.source) glossarySource = ['all', 'essay', 'choice'].includes(opts.source) ? opts.source : 'essay';
+  if (opts.subject) glossarySubject = SUBJECTS[opts.subject] || opts.subject === 'all' ? opts.subject : 'all';
+  if (typeof opts.query === 'string') glossaryQuery = opts.query;
+  openModal(toolbar('政治专业术语总结与解释') + `<article class="glossary-shell">
+    <div class="glossary-intro">
+      <div class="eyebrow">TERMINOLOGY · CONCEPTUAL GLOSSARY</div>
+      <h1>政治专业术语总结与概念词典</h1>
+      <p>明确标出考研政治真题中哪些名词属于专业政治话语与学科术语，界定其准确含义，并建立从哲学思维链条到政治表达的转换接口。</p>
+    </div>
+    <div class="glossary-controls">
+      <div class="filters glossary-source-filters">
+        ${[['essay', '材料大题核心术语'], ['choice', '选择题高频术语'], ['all', '全部汇总']].map(([id, label]) => `<button class="chip ${glossarySource === id ? 'active' : ''}" data-action="glossary-source" data-source="${id}">${label}</button>`).join('')}
+      </div>
+      <div class="filters glossary-subject-filters">
+        ${[['all', '全部科目'], ...Object.entries(SHORT_SUBJECTS)].map(([id, label]) => `<button class="chip ${glossarySubject === id ? 'active' : ''}" data-action="glossary-subject" data-subject="${id}">${label}</button>`).join('')}
+      </div>
+      <div class="glossary-search-row">
+        <div class="search-input-row">${icon('search')}<input id="glossarySearch" aria-label="检索政治专业术语" placeholder="输入术语名或关键词：如 有机构成、统一大市场、中流砥柱、治理赤字" value="${esc(glossaryQuery)}" autocomplete="off"></div>
+        <span class="muted" id="glossaryCount"></span>
+      </div>
+    </div>
+    <div id="glossaryResults"></div>
+  </article>`, 'glossary-modal');
+  renderGlossaryList();
+  setTimeout(() => $('#glossarySearch')?.focus(), 30);
+}
+
 function handleWorkflowAction(b){
- const {action,id,kind,mode,view,reason,filter,index}=b.dataset;
+ const {action,id,kind,mode,view,reason,filter,index,source,subject}=b.dataset;
+ if(action==='glossary-open'){openGlossary({source:source||'essay',subject:subject||'all'});return true;}
+ if(action==='glossary-source'){glossarySource=source||'essay';openGlossary({source:glossarySource,subject:glossarySubject,query:glossaryQuery});return true;}
+ if(action==='glossary-subject'){glossarySubject=subject||'all';openGlossary({source:glossarySource,subject:glossarySubject,query:glossaryQuery});return true;}
  if(action==='daily-practice'){const plan=ensureDailyPlan(),status=window.StudyCoach.planStatus(plan,state,Date.now());const ids=kind==='review'?plan.reviewIds:kind==='new'?plan.newIds:status.remainingIds.length?status.remainingIds:plan.questionIds;if(!ids.length){toast('今日暂无这类题目，可以自由选择练习');return true;}openPracticeSet(ids,'daily');return true;}
  if(action==='practice-resume'){restorePractice();go('practice');scrollToStudyQuestion();return true;}
  if(action==='practice-scope'){let ids=[];if(mode==='new')ids=questions.filter(q=>!state.answers[q.id]?.selected?.length).map(q=>q.id);if(mode==='saved')ids=questions.filter(q=>questionMeta(q.id).saved).map(q=>q.id);if(mode==='due')ids=scoreSummary().dueQuestionIds;openPracticeSet(ids,mode==='all'?'all':mode);return true;}
@@ -132,7 +235,7 @@ function handleWorkflowChange(e){
  if(e.target.id==='reviewReason'){reviewReason=e.target.value;render();}
  const id=e.target.dataset?.reflectionReason;if(id){const meta=questionMeta(id);meta.reason=window.StudyCoach.reasons[e.target.value]?e.target.value:'unassigned';const summary=e.target.closest?.('.question-reflection')?.querySelector?.('summary');if(summary)summary.textContent='我的复盘 · '+window.StudyCoach.reasons[meta.reason];meta.updatedAt=new Date().toISOString();state.questionMeta[id]=meta;save();const label=$(`[data-reflection-status="${id}"]`);if(label)label.textContent='已保存失分原因';}
 }
-function handleWorkflowInput(e){const id=e.target.dataset?.reflectionNote;if(!id)return;const meta=questionMeta(id);meta.note=e.target.value.slice(0,12000);meta.updatedAt=new Date().toISOString();state.questionMeta[id]=meta;save();const label=$(`[data-reflection-status="${id}"]`);if(label)label.textContent=storageOK?'已自动保存':'保存受限，请导出备份';}
+function handleWorkflowInput(e){if(e.target.id==='glossarySearch'){glossaryQuery=e.target.value;renderGlossaryList();return;}const id=e.target.dataset?.reflectionNote;if(!id)return;const meta=questionMeta(id);meta.note=e.target.value.slice(0,12000);meta.updatedAt=new Date().toISOString();state.questionMeta[id]=meta;save();const label=$(`[data-reflection-status="${id}"]`);if(label)label.textContent=storageOK?'已自动保存':'保存受限，请导出备份';}
 function examConfirmDialog(session){
  const unanswered=session.questionIds.map((id,i)=>({id,index:i})).filter(x=>!(session.answers[x.id]||[]).length),flagged=session.questionIds.map((id,i)=>({id,index:i})).filter(x=>(session.flaggedIds||[]).includes(x.id));
  const links=items=>items.map(x=>`<button class="question-number" data-action="exam-check-index" data-index="${x.index}" aria-label="检查第 ${x.index+1} 题">${x.index+1}</button>`).join('');
@@ -140,4 +243,5 @@ function examConfirmDialog(session){
 }
 function formatPrompt(text){const safe=esc(text);return /①.{3,}②/s.test(text)?safe.replace(/([①②③④⑤⑥⑦⑧⑨])/g,'<br>$1'):safe;}
 
+document.addEventListener?.('toggle',e=>{if(e.target?.classList?.contains('rubric-details')&&e.target.open){const deep=$('.essay-deep-disclosure');if(deep&&!deep.open)deep.open=true;}},true);
 window.addEventListener('resize',()=>{if(typeof matchMedia==='function'&&matchMedia('(min-width:701px)').matches)setNavigation(false);});

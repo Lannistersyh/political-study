@@ -118,8 +118,12 @@ async function test(label,fn){try{await fn();passed++;console.log('PASS '+label)
    const deep=d.essayDeepNotes[essay.id];
    assert.equal(deep.parts.length,2,essay.id);
    for(const part of deep.parts){
-    assert(part.evidence.length>=60&&part.reasoning.length>=120,essay.id);
+    assert(part.evidence.length>=200&&part.reasoning.length>=400,essay.id);
     assert(part.answer.length>=90&&part.trap.length>=25,essay.id);
+    assert(Array.isArray(part.terms)&&part.terms.length>=3,essay.id+' terms');
+    for(const term of part.terms)assert(term.term.length>=2&&term.tag.length>=4&&term.meaning.length>=50&&term.bridge.length>=35,essay.id+' term '+term.term);
+    assert(Array.isArray(part.chain)&&part.chain.length>=4,essay.id+' chain');
+    for(const node of part.chain)assert(node.stage.length>=4&&node.title.length>=4&&node.detail.length>=8,essay.id+' chain node');
    }
   }
   const q=d.history.exercises.find(q=>q.subject==='theory');
@@ -134,13 +138,22 @@ async function test(label,fn){try{await fn();passed++;console.log('PASS '+label)
   e.location.hash='essays';
   const essayHtml=e.get('#app').innerHTML;
   assert(essayHtml.indexOf('参考解析')<essayHtml.indexOf('我的理解'));
+  assert(essayHtml.includes('essay-deep-panel')&&essayHtml.includes('政治专业术语总结与解释')&&essayHtml.includes('哲学思维链条图解'));
   const essay=d.essays[0],deep=d.essayDeepNotes[essay.id];
   assert(essayHtml.includes(essay.referencePoints[0].text));
   for(const part of deep.parts){
    assert(essayHtml.includes(part.evidence));
    assert(essayHtml.includes(part.answer));
+   assert(essayHtml.includes(part.terms[0].term));
+   assert(essayHtml.includes(part.chain[0].title));
   }
   assert(essayHtml.includes(deep.transfer));
+  e.click('glossary-open',{source:'essay',subject:'all'});
+  assert(e.get('#glossaryResults').innerHTML.includes(deep.parts[0].terms[0].term));
+  const gSearch=e.get('#glossarySearch');
+  gSearch.value='有机构成';
+  e.handlers.input({target:gSearch});
+  assert(e.get('#glossaryResults').innerHTML.includes('资本有机构成'));
  });
 
  await test('all five recent papers contain exactly 33 unique choice questions and score fifty points',()=>{const e=environment();assert.deepEqual(e.read('examYears()'),[2026,2025,2024,2023,2022]);for(const year of [2022,2023,2024,2025,2026]){e.click('paper-practice',{year:String(year)});assert.equal(e.read('getQuizPool().length'),33);assert.deepEqual(e.read('getQuizPool().map(q=>q.originalNumber).sort((a,b)=>a-b)'),Array.from({length:33},(_,i)=>i+1));e.location.hash='assessment';e.get('#objectiveYear').value=String(year);e.get('#objectiveMinutes').value='55';e.click('exam-start',{type:'objective'});assert.equal(e.read('activeExam().maxScore'),50);for(let i=0;i<33;i++){const q=e.read('questions.find(q=>q.id===activeExam().questionIds[activeExam().cursor||0])');for(const key of q.answer)e.click('exam-option',{key});if(i<32)e.click('exam-move',{step:'1'});}e.click('exam-finish');assert.equal(e.read('state.sessions[state.sessions.length-1].result.score'),50);e.click('exam-new');}});
