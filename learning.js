@@ -48,10 +48,10 @@ function examRunning(s){
  <aside class="quiz-side"><h3>答题卡</h3><p>实心为已作答，金色圆点为待检查。</p><details class="number-navigation" ${typeof matchMedia==='function'&&matchMedia('(min-width:951px)').matches?'open':''}><summary>题号导航 · 已答 ${done}/${list.length} · 待检查 ${(s.flaggedIds||[]).length}</summary><div class="question-map">${list.map((q,i)=>`<button class="question-number ${s.cursor===i?'active':''} ${(s.answers[q.id]||[]).length?'answered':''} ${(s.flaggedIds||[]).includes(q.id)?'flagged':''}" data-action="exam-index" data-index="${i}" aria-label="测验第 ${i+1} 题${(s.flaggedIds||[]).includes(q.id)?'，待检查':''}">${i+1}</button>`).join('')}</div></details><div class="plan-footer">先判断每个选项，再核对题干限定。<br>交卷前会列出未答和待检查的题号。</div></aside></div>`;
 }
 function examReport(session){return enhancedExamReport(session);}
-function courses(){const lessons=D.courses||[];return heading('HIGH-SCORE STUDY · CONNECT THE IDEAS','不只记答案，也练出分析方法。','结合历年真题整理考点与易混项；哲学仍以1844年手稿为阅读主线。')+`<div class="page-intro"><h2>读原典 → 抓考点 → 独立作答 → 间隔复习</h2><p>原典帮助理解问题，考点专题帮助识别设问。时政题按原试卷年份学习，不能把旧卷材料当作当年最新时事。每个专题均附核对页码。</p></div><div class="unit-grid">${lessons.map((u,i)=>`<button class="unit-card" data-action="course" data-id="${u.id}"><div class="unit-top"><span>${SHORT_SUBJECTS[u.subject]||'答题方法'}</span><span class="read-badge">${state.courseRead.includes(u.id)?'✓ 已读':(u.readingMinutes||8)+' 分钟'}</span></div><h3>${esc(u.title)}</h3><p>${esc(u.subtitle)}</p><div class="card-bottom"><span>专题 ${String(i+1).padStart(2,'0')}</span><span>进入精读 →</span></div></button>`).join('')}</div><div class="lower-section"><a class="button" href="#philosophy">回到1844年原典精读 →</a> <a class="button" href="#history">沿历史脉络复习 →</a></div>`;}
+function courses(){const lessons=D.courses||[];return heading('HIGH-SCORE STUDY · CONNECT THE IDEAS','不只记答案，也练出分析方法。','结合历年真题整理考点与易混项；哲学仍以1844年手稿为阅读主线。')+`<div class="page-intro"><h2>读原典 → 抓考点 → 独立作答 → 间隔复习</h2><p>原典帮助理解问题，考点专题帮助识别设问。时政题按原试卷年份学习，不能把旧卷材料当作当年最新时事。每个专题均附核对页码。</p></div><div class="unit-grid">${lessons.map((u,i)=>`<button class="unit-card" data-action="course" data-id="${u.id}"><div class="unit-top"><span>${SHORT_SUBJECTS[u.subject]||'答题方法'}</span><span class="read-badge">${state.courseRead.includes(u.id)?'✓ 已读':(u.readingMinutes||8)+' 分钟'}</span></div><h3>${esc(u.title)}</h3><p>${esc(u.subtitle)}</p><div class="card-bottom"><span>专题 ${String(i+1).padStart(2,'0')}</span><span>进入精读 →</span></div></button>`).join('')}</div><div class="lower-section"><a class="button" href="#philosophy">回到1844年原典精读 →</a> <a class="button" href="#history">沿历史脉络复习 →</a> <button class="button" data-action="glossary-open">政治专业术语总表 ↗</button></div>`;}
 function openCourse(id){const u=(D.courses||[]).find(u=>u.id===id);if(!u)return;openModal(toolbar('考研高分专题 / '+(SHORT_SUBJECTS[u.subject]||'方法'))+`<article class="article"><div class="eyebrow">READ · APPLY · REVIEW</div><h1>${esc(u.title)}</h1><p class="subtitle">${esc(u.subtitle)} · 依据试卷整理的教学导读</p>${u.sections.map(s=>`<h2>${esc(s.heading)}</h2><p>${esc(s.text)}</p>`).join('')}<div class="takeaway">${esc(u.takeaway)}</div><div class="think"><b>试着自己回答</b><br>${esc(u.question)}</div><div class="source-box">资料核对${sourceButton(u.sourceFile,u.sourcePages)}</div><div class="quiz-actions"><button class="button primary" data-action="course-read" data-id="${u.id}">${state.courseRead.includes(u.id)?'✓ 已完成阅读':'标记已读'}</button><button class="text-link" data-action="subject-practice" data-subject="${u.subject||'theory'}">做对应科目练习 →</button></div></article>`);}
 function essays(){const essay=currentEssay();if(!essay)return heading('ESSAY PRACTICE','材料题训练','材料题正在整理中。');const response=state.essayResponses?.[essay.id]||{text:'',checks:[],selfScore:null};const points=essay.referencePoints||[];return heading('ESSAY · WRITE BEFORE YOU LOOK','先写出逻辑，再对照要点。','保留你的答题提纲与自评分。下列分项权重为教学自评量表，不能替代正式阅卷。')+`
- <div class="essay-year-filter"><label class="field-label">选择真题年份<select id="essayYear">${essayYears().map(y=>`<option value="${y}" ${y===essay.year?'selected':''}>${y} 年 · ${D.essays.filter(e=>e.year===y).length} 道材料题</option>`).join('')}</select></label><a class="text-link" href="#assessment">选择题计时训练 →</a></div><div class="essay-tabs">${D.essays.filter(e=>e.year===essay.year).map(e=>`<button class="chip ${e.id===essay.id?'active':''}" data-action="essay-select" data-id="${e.id}">${SHORT_SUBJECTS[e.subject]||'综合'} · ${e.number||e.originalNumber} 题</button>`).join('')}</div><div class="essay-layout"><section class="paper-panel"><div class="eyebrow">${essay.year} 年 · 第 ${essay.number||essay.originalNumber} 题 · 10 分</div><h2 class="essay-title">${esc(essay.title)}</h2><div class="essay-materials"><h3>材料${essay.materialsNote?' · '+esc(essay.materialsNote):' · 学习节录或摘要'}</h3><p>${esc(Array.isArray(essay.materials)?essay.materials.map(x=>typeof x==='string'?x:((x.title||'')+'\n'+(x.text||''))).join('\n\n'):essay.materials||'请先阅读原卷材料，再独立作答。')}</p></div><div class="essay-prompt">${esc(essay.prompt)}</div>${essay.transcriptionNote?`<p class="fine-print">${esc(essay.transcriptionNote)}</p>`:''}<div class="source-box">先核对完整材料与设问${questionSources(essay)}</div>${essayWritingNote(essay)}<label class="field-label" style="margin-top:22px">我的答题提纲<textarea id="essayAnswer" data-essay="${essay.id}" placeholder="按“所用原理—结合材料—论证结论”组织答案。先写再展开参考要点。">${esc(response.text)}</textarea></label><span class="muted" id="essaySaveStatus">输入后自动保存</span></section><section class="paper-panel warm"><h2 class="essay-title">参考要点与自评</h2>${essay.referenceNote?`<p class="fine-print">${esc(essay.referenceNote)}</p>`:''}<p class="fine-print">先完成左侧提纲，再逐项核对。选中表示“我的答案覆盖此点”；这是自评，不是自动阅卷。</p><details class="rubric-details" ${response.selfScore!=null?'open':''}><summary>展开参考解析与自评清单</summary><h3 class="essay-reference-title">参考解析</h3><div>${points.map((p,i)=>`<label class="rubric-item"><input type="checkbox" data-essay-check="${i}" data-essay="${essay.id}" ${response.checks.includes(i)?'checked':''}><span><b>${esc(p.label)} <small>${p.maxPoints} 分</small></b><p>${esc(p.text)}</p></span></label>`).join('')}</div><div class="self-score">自评 <b id="essaySelfScore">${response.selfScore??0}</b> / 10</div><div class="source-box">参考要点依据${questionSources(essay,'answer')}</div><p class="fine-print">自评结果独立保存，不合并为客观题自动成绩。正式得分还取决于材料结合、论证完整与表达。</p>${detailedEssayUnderstanding(essay)}</details>${essayReflection(essay)}</section></div>`;}
+ <div class="essay-year-filter"><label class="field-label">选择真题年份<select id="essayYear">${essayYears().map(y=>`<option value="${y}" ${y===essay.year?'selected':''}>${y} 年 · ${D.essays.filter(e=>e.year===y).length} 道材料题</option>`).join('')}</select></label><div class="essay-filter-actions"><button class="button" data-action="glossary-open" data-source="essay" data-subject="${esc(essay.subject)}">政治专业术语总表 ↗</button><a class="text-link" href="#assessment">选择题计时训练 →</a></div></div><div class="essay-tabs">${D.essays.filter(e=>e.year===essay.year).map(e=>`<button class="chip ${e.id===essay.id?'active':''}" data-action="essay-select" data-id="${e.id}">${SHORT_SUBJECTS[e.subject]||'综合'} · ${e.number||e.originalNumber} 题</button>`).join('')}</div><div class="essay-layout"><section class="paper-panel essay-question-panel"><div class="eyebrow">${essay.year} 年 · 第 ${essay.number||essay.originalNumber} 题 · 10 分</div><h2 class="essay-title">${esc(essay.title)}</h2><div class="essay-materials"><h3>材料${essay.materialsNote?' · '+esc(essay.materialsNote):' · 学习节录或摘要'}</h3><p>${esc(Array.isArray(essay.materials)?essay.materials.map(x=>typeof x==='string'?x:((x.title||'')+'\n'+(x.text||''))).join('\n\n'):essay.materials||'请先阅读原卷材料，再独立作答。')}</p></div><div class="essay-prompt">${esc(essay.prompt)}</div>${essay.transcriptionNote?`<p class="fine-print">${esc(essay.transcriptionNote)}</p>`:''}<div class="source-box">先核对完整材料与设问${questionSources(essay)}</div>${essayWritingNote(essay)}<label class="field-label" style="margin-top:22px">我的答题提纲<textarea id="essayAnswer" data-essay="${essay.id}" placeholder="按“所用原理—结合材料—论证结论”组织答案。先写再展开参考要点。">${esc(response.text)}</textarea></label><span class="muted" id="essaySaveStatus">输入后自动保存</span></section><section class="paper-panel warm essay-rubric-panel"><h2 class="essay-title">参考要点与自评</h2>${essay.referenceNote?`<p class="fine-print">${esc(essay.referenceNote)}</p>`:''}<p class="fine-print">先完成左侧提纲，再逐项核对。选中表示“我的答案覆盖此点”；这是自评，不是自动阅卷。</p><details class="rubric-details" ${response.selfScore!=null?'open':''}><summary>展开参考解析与自评清单</summary><h3 class="essay-reference-title">参考解析</h3><div>${points.map((p,i)=>`<label class="rubric-item"><input type="checkbox" data-essay-check="${i}" data-essay="${essay.id}" ${response.checks.includes(i)?'checked':''}><span><b>${esc(p.label)} <small>${p.maxPoints} 分</small></b><p>${esc(p.text)}</p></span></label>`).join('')}</div><div class="self-score">自评 <b id="essaySelfScore">${response.selfScore??0}</b> / 10</div><div class="source-box">参考要点依据${questionSources(essay,'answer')}</div><p class="fine-print">自评结果独立保存，不合并为客观题自动成绩。正式得分还取决于材料结合、论证完整与表达。</p></details>${essayReflection(essay)}</section><section class="paper-panel essay-deep-panel" aria-label="我的理解与政治术语精读">${detailedEssayUnderstanding(essay)}</section></div>`;}
 function createLearningSession(type){
  try{const year=type==='objective'?Number($('#objectiveYear').value):undefined,subject=type==='mini'?$('#miniSubject').value:'all';const minutes=Number($(type==='objective'?'#objectiveMinutes':'#miniMinutes').value),count=type==='mini'?Number($('#miniCount').value):33;if(!Number.isFinite(minutes)||minutes<(type==='objective'?5:3)||minutes>180){toast('请输入有效的计时分钟数');return;}
  const session=window.StudyScore.createSession(questions,{type,subject,year,count,minutes,now:Date.now()});session.year=year;session.cursor=0;state.sessions.push(session);selectedExamResult=null;save();render();
@@ -73,7 +73,7 @@ function handleLearningAction(b){if(handleWorkflowAction(b))return true;const a=
  if(a==='exam-finish'){finishLearningExam();return true;}
  if(a==='exam-result'){selectedExamResult=id;examReviewFilter='all';go('assessment');return true;}
  if(a==='exam-new'){selectedExamResult=null;render();return true;}
- if(a==='essay-open'||a==='essay-select'){essayId=id;go('essays');return true;}
+ if(a==='essay-open'||a==='essay-select'){essayId=id;$('#modal').close();go('essays');return true;}
  if(a==='backup-export'){downloadState();return true;}
  if(a==='backup-restore'){mergePendingBackup();return true;}
  return false;
@@ -325,31 +325,88 @@ function essayReflection(essay) {
   </details>`;
 }
 
+function essayTermsBlock(terms) {
+  if (!Array.isArray(terms) || !terms.length) return '';
+  return `<section class="essay-terms-block" aria-label="政治专业术语总结与解释">
+    <div class="essay-terms-header">
+      <h4>政治专业术语总结与解释</h4>
+      <span>${terms.length} 个核心术语</span>
+    </div>
+    <dl class="essay-terms-list">${terms.map(item => `
+      <div class="essay-term-card">
+        <dt><span>${esc(item.term)}</span>${item.tag ? `<em>${esc(item.tag)}</em>` : ''}</dt>
+        <dd class="essay-term-meaning">${esc(item.meaning || item.analysis || '')}</dd>
+        ${item.bridge ? `<dd class="essay-term-bridge"><strong>哲学转换 · 考场衔接</strong>${esc(item.bridge)}</dd>` : ''}
+      </div>`).join('')}
+    </dl>
+  </section>`;
+}
+
+function essayChainVisual(chain, index) {
+  if (!Array.isArray(chain) || !chain.length) return '';
+  const arrow = '<span class="chain-arrow" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 12h16m-5-5 5 5-5 5"></path></svg></span>';
+  return `<section class="essay-chain-visual" aria-label="第 ${index + 1} 问哲学思维链条图解">
+    <div class="chain-visual-header">
+      <h4>哲学思维链条图解 <small>第 ${index + 1} 问 · 一眼理清推演脉络</small></h4>
+      <span class="chain-count">${chain.length} 步概念推演</span>
+    </div>
+    <div class="chain-flow" role="list">${chain.map((node, i) => `${i > 0 ? arrow : ''}<div class="chain-node ${i === 0 ? 'is-start' : i === chain.length - 1 ? 'is-end' : 'is-mid'}" role="listitem"><span class="chain-stage">${esc(node.stage)}</span><strong class="chain-title">${esc(node.title)}</strong><p class="chain-detail">${esc(node.detail)}</p></div>`).join('')}</div>
+  </section>`;
+}
+
 function detailedEssayUnderstanding(essay) {
   const guide = D.essayDeepNotes?.[essay.id];
   if (!guide) return personalUnderstanding(essay);
   const original = essay.sourceUrl
     ? externalSource(essay.sourceUrl, '核对原卷材料', essay.questionPages?.[0])
     : sourceButton(essay.sourceFile, essay.questionPages, '核对原卷材料');
+  const termCount = guide.parts.reduce((sum, part) => sum + (part.terms?.length || 0), 0);
   return `<section class="original-understanding essay-deep-analysis" aria-label="我的理解">
-    <h3>我的理解 · 逐问精读</h3>
-    <div class="reading-sources">${original}</div>
-    ${guide.parts.map((part, index) => `
-      <details class="essay-analysis-part" ${index === 0 ? 'open' : ''}>
-        <summary>第 ${index + 1} 问 · ${esc(part.focus)}</summary>
-        <div class="essay-analysis-body">
-          <h4>材料给了什么</h4>
-          <p>${esc(part.evidence)}</p>
-          <h4>这一步怎样推出答案</h4>
-          ${part.reasoning.split('\n').map(paragraph => `<p>${esc(paragraph)}</p>`).join('')}
-          <div class="essay-model-answer">
-            <h4>考场写法示例</h4>
-            <p>${esc(part.answer)}</p>
-          </div>
-          <h4>常见失分点</h4>
-          <p>${esc(part.trap)}</p>
-        </div>
-      </details>`).join('')}
-    <p class="understanding-transfer"><strong>换个角度练</strong> ${esc(guide.transfer)}</p>
+    <div class="essay-deep-header">
+      <div>
+        <h3>我的理解 · 逐问精读</h3>
+        <p class="essay-deep-subtitle">哲学思维链条 · 原卷文本肌理 · 政治专业术语总结与解释</p>
+      </div>
+      <div class="essay-deep-actions">
+        <div class="reading-sources">${original}</div>
+        <button class="button" data-action="glossary-open" data-source="essay" data-subject="${esc(essay.subject)}">政治专业术语总表${termCount ? ' · 本题 ' + termCount + ' 词' : ''} ↗</button>
+      </div>
+    </div>
+    <details class="essay-deep-disclosure" open>
+      <summary>展开或收起逐问精读（共 ${guide.parts.length} 问 · 点按切换）</summary>
+      <div class="essay-deep-parts">
+        ${guide.parts.map((part, index) => `
+          <details class="essay-analysis-part" ${index === 0 ? 'open' : ''}>
+            <summary>第 ${index + 1} 问 · ${esc(part.focus)}</summary>
+            <div class="essay-analysis-body">
+              <div class="essay-analysis-grid">
+                <div class="essay-analysis-main">
+                  <section class="essay-block essay-block-evidence">
+                    <h4>材料给了什么 <small>原卷细节与文本结构</small></h4>
+                    <p class="essay-prose">${esc(part.evidence)}</p>
+                  </section>
+                  <section class="essay-block essay-block-reasoning">
+                    <h4>这一步怎样推出答案 <small>哲学思维链条</small></h4>
+                    <p class="essay-prose">${esc(part.reasoning)}</p>
+                  </section>
+                </div>
+                <aside class="essay-analysis-aside">
+                  ${essayTermsBlock(part.terms)}
+                  <section class="essay-model-answer">
+                    <h4>考场写法示例</h4>
+                    <p class="essay-prose">${esc(part.answer)}</p>
+                  </section>
+                  <section class="essay-block essay-block-trap">
+                    <h4>常见失分点</h4>
+                    <p class="essay-prose">${esc(part.trap)}</p>
+                  </section>
+                </aside>
+              </div>
+              ${essayChainVisual(part.chain, index)}
+            </div>
+          </details>`).join('')}
+      </div>
+      <p class="understanding-transfer"><strong>换个角度练</strong> ${esc(guide.transfer)}</p>
+    </details>
   </section>`;
 }
