@@ -83,7 +83,7 @@ function affairsStore(){try{return JSON.parse(localStorage.getItem('principles-t
 function affairsSave(s){try{localStorage.setItem('principles-times-affairs-v1',JSON.stringify(s))}catch{toast('浏览器存储不可用，自测结果不会保存')}}
 function affairsAnswer(id,key){const A=window.CURRENT_AFFAIRS;const q=A?.quiz?.find(x=>x.id===id);if(!q)return;const s=affairsStore();if(!s.answers)s.answers={};if(s.answers[id])return;s.answers[id]={key,correct:key===q.answer,at:new Date().toISOString()};affairsSave(s);render();}
 function affairsReset(){affairsSave({});render();}
-function affairsJump(id){const el=document.getElementById('affairs-'+id);if(el)el.scrollIntoView({behavior:'smooth',block:'start'});}
+function affairsJump(id){const el=document.getElementById('affairs-'+id);if(el)el.scrollIntoView({block:'start'});}
 function affairs(){
 const A=window.CURRENT_AFFAIRS;
 if(!A)return heading('CURRENT AFFAIRS','2026 时政','时政内容尚未载入。');
